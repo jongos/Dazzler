@@ -1,10 +1,10 @@
 {
   "version": "0.32.7",
-  "baselineCommit": "477bf3336ea1674c63ea1093d230db2fe3dfc16b",
-  "ownerInstruction": "2026-11-08: User answered \"Yes\" to \"May I commit and push the color guidance to Dazzler, keeping its existing gallery unchanged? This would update the repository without publishing a new release.\"",
+  "baselineCommit": "f9a34773f9a38dcf8013e9e41725e49d423a7539",
+  "ownerInstruction": "Preserve existing templates and thumbnails during issue remediation. No release or gallery regeneration.",
   "galleryVersion": "0.32.0",
-  "runtimeSha256": "598d748561220163fe2b7f2291207d60ce4b4109352fabcfcd78c322a96562fc",
-  "skillSha256": "b2230587b36ed667db61f6bc201adfd19edc8e2f70597f4a4a9705d97e275d52",
+  "runtimeSha256": "1a775759f97a8ae3f64409bd0e13d510a98d6e0552fd2be0edd945d8e1672fef",
+  "skillSha256": "f2bd8dbac05f631bd70b3930433d5b771162255dcfaa97987e73959fe33c2d30",
   "files": {
     "skills/dazzler-frontend/assets/art-direction/atlas-chart.json": "d25e99c318505b33deb58e58be834fec1227b48eca6107ca74221b3d6d9fab17",
     "skills/dazzler-frontend/assets/art-direction/atlas-tokens.css": "77eb83431204b67584adab2382324111b939b7db84a28e22fbe2ff1283e45e6b",

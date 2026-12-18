@@ -1,5 +1,7 @@
 # Where Dazzler fits
 
+The [eight-brief comparison](../maintenance/value-study/PHASE1-RESULTS.md) covers websites, apps, documents and slides. Dispatch improved task visibility. The watershed design reduced contrast findings but pushed analysis farther down the page. Review the paired captures and limitations before drawing conclusions.
+
 Reviewed September 28, 2026 for Dazzler 0.20.0. This is a capability guide, not a ranking or a head-to-head quality benchmark.
 
 **Verified here** means exercised in this repository's tests or recorded local trials. **Documented** means described by the publisher and read during this review. **Not assessed** means no suitable trial was performed; it does not mean a capability is absent.

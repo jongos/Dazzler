@@ -6,6 +6,8 @@
 
 Dazzler gives your agent the tools to create and refine websites, interfaces, reports and slides. It shapes typography, color and layout around your audience, brand and content.
 
+Try “Use Dazzler to build a bookshop website where visitors can find new arrivals and reserve a seat at a reading.” Dazzler chooses the visual details and reports what it could verify.
+
 ## Put It to Work
 
 - **Give a product a visual voice.** Build a landing page that explains the offer and makes the next step clear.

@@ -45,7 +45,7 @@ Apply [editorial craft](references/editorial-craft.md) to copy you create or may
 
 For starting directions, use [recipes](references/design-recipes.md) and [starter prompts](references/starters.md).
 
-Use [local runtime guidance](references/local-runtime.md) for integrity, routing and missing runtimes. Core helpers run offline without npm installation. Report unavailable browser/Office checks.
+Use [local runtime guidance](references/local-runtime.md) for integrity, routing and missing runtimes. Core helpers run offline. Disclose unavailable checks.
 
 - Supplied Figma designs or requested visual comps: [design handoff](references/design-handoff.md). Reads are evidence; mockup-first is opt-in.
 - Capability demonstrations: [examples](references/templates.md) are not defaults. Generate from the prompt; export an example only when explicitly selected. Fictional examples are never user facts.
@@ -63,6 +63,8 @@ Choose [density](references/density.md) automatically by task and region, then r
 Follow [host routing](references/host-routing.md) when needed. Use the project's framework and available tools. Do not install optional integrations, change platforms, deploy or perform other external actions without the user's authorization. This skill grants no commit, push or publishing permission.
 
 ## Verify the result
+
+Without renders, use [source checks](references/code-only-self-check.md).
 
 For web UI, run the [execution loop](references/review-loop.md). Follow [rendered review](references/rendered-review.md) and [traceable findings](references/review-rules.md); repair and recheck the final revision, prioritize task impact and disclose unavailable checks.
 

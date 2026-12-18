@@ -1,5 +1,15 @@
 # Developer change notes
 
+## 2026-12-18 — Review evidence and maintenance
+
+**Changed:** Reviews distinguish observations, proposed repairs, verified outcomes and reasons. Prefer project design sources. Updated Brotli and pinned current GitHub actions. The release lookup uses the workflow read token without forwarding it on redirects after an anonymous API rate-limit failure.
+
+**Added:** Adapted source checks and maintenance drift checks from PR #58. Ordinary action labels use 4.5:1. Missing measurements cannot establish a pass. Added an introductory example from #51 and linked the existing comparison evidence for #46.
+
+**Why:** Give reviewers actionable evidence when rendering is unavailable and preserve the distinction between design judgment and externally testable requirements.
+
+**Validation:** 147 Node tests passed. Python ran 114 tests with four skips and no failures. Local provenance, 1,737 runtime files, 554 protected files and 206 linked documents passed. Direct Python pins passed pip-audit. Hosted generation and Claude upload remain unverified.
+
 ## 2026-12-18 — Install accuracy and maintenance dependencies
 
 **Changed:** Public guides target the verified 0.32.6 downloads. The field guide identifies source 0.32.7. Packaged installer examples use the archive version. Updated @google/design.md to 0.5.0, Zod to 4.6.7 and source-map-js to 1.3.0.

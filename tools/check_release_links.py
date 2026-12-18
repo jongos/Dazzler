@@ -1,6 +1,7 @@
 """Validate advertised release links separately from unreleased source metadata."""
 
 import argparse
+import os
 import json
 import re
 from pathlib import Path
@@ -72,6 +73,8 @@ def validate_links(root=ROOT, online=False):
                     "Accept": "application/vnd.github+json",
                 },
             )
+            if token := os.environ.get("DAZZLER_RELEASE_TOKEN"):
+                request.add_unredirected_header("Authorization", "Bearer " + token)
             with urlopen(request, timeout=15) as response:
                 data = response.read(2_000_001)
             if len(data) > 2_000_000:

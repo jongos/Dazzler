@@ -2,7 +2,7 @@
 
 Use this for audits and findings discovered in the rendered review loop. Preserve existing design rules, explicit exceptions and brand locks. Do not invent flaws or require a long report for a small change.
 
-Record each finding as **location, rule ID, measured/judged, confidence with basis, impact tier, observation, fix and reason**. Finish with the single highest-impact fix and why. If there are no supported findings, say so; report unavailable checks separately. Never pad the list with polish suggestions.
+Record each finding as **location, rule ID, measured/judged, confidence with basis, impact tier, observation, fix and reason**. Finish with the single highest-impact fix and why. If there are no supported findings, say so; report unavailable checks separately. Present each actionable finding as **Before / After / Why**. Show observed evidence, the proposed change (or verified result after retesting), and its effect on the task. Cite the applicable criterion, platform guidance or project rule. Label aesthetic judgments as such and explain the tradeoff. Never invent a citation or imply an untested repair succeeded. Never pad the list with polish suggestions.
 
 ## Stable Rule Registry
 
