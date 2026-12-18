@@ -28,10 +28,20 @@ def validate_remote(meta, release, tag):
         raise ValueError("Missing published assets: " + ", ".join(sorted(missing)))
 
 
+def validate_guide(html, source, published):
+    if re.findall(r"Source v([0-9.]+)", html) != [source]:
+        raise ValueError("Field guide source version is missing or stale")
+    if re.findall(r"Download Dazzler ([0-9.]+)", html) != [published]:
+        raise ValueError("Field guide download label is missing or stale")
+
+
 def validate_links(root=ROOT, online=False):
     meta = json.loads((root / "maintenance/published-release.json").read_text())
     if not re.fullmatch(r"\d+\.\d+\.\d+", meta["version"]):
         raise ValueError("Invalid published version")
+    guide = (root / "docs/index.html").read_text(encoding="utf-8")
+    source = json.loads((root / "package.json").read_text())["version"]
+    validate_guide(guide, source, meta["version"])
     files = [
         root / "README.md",
         root / "maintenance/ONBOARDING.md",

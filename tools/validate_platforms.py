@@ -134,6 +134,15 @@ def validate(folder):
                 else "name: dazzler-frontend"
             ) in text and "## Verify the result" in text
             profile = json.loads(z.read(prefix + "references/package-profile.json"))
+            guides = [prefix + "INSTALL.md"]
+            if archive.name == "dazzler-claude-plugin.zip":
+                guides.append("dazzler/README.md")
+            for guide in guides:
+                versions = re.findall(r"--version (\S+)", z.read(guide).decode("utf-8"))
+                if any(v != profile["version"] for v in versions):
+                    raise ValueError(
+                        f"Installer version mismatch in {archive.name}: {guide}"
+                    )
             if archive.name == "dazzler-grokbot.zip":
                 assert prefix == "dazzler/"
                 assert "description: >-\n  use this when " in text

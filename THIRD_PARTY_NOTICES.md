@@ -80,7 +80,7 @@ SVG.js 3.2.8, react-img-mapper 2.0.2, vue-img-mapper 0.1.0, @xmldom/xmldom 0.9.1
 
 ## Development conformance checks
 
-The maintenance-only DESIGN.md linter pins @google/design.md 0.4.0 (Apache-2.0), credited to Google and contributors. Its original license and package sources accompany the Windows offline build kit. It is not bundled into the skill runtime. Specification: https://github.com/google-labs-code/design.md.
+The maintenance-only DESIGN.md linter pins @google/design.md 0.5.0 (Apache-2.0), credited to Google and contributors. Its original license and package sources accompany the Windows offline build kit. It is not bundled into the skill runtime. Specification: https://github.com/google-labs-code/design.md.
 
 ## Editorial Guidance
 

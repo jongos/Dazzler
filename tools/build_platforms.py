@@ -14,6 +14,16 @@ SOURCE = ROOT / "skills/dazzler-frontend"
 PLATFORMS = ("codex", "claude", "gemini", "cursor", "copilot", "grokbot")
 
 
+def write_install_guide(source, destination):
+    version = json.loads((ROOT / "package.json").read_text())["version"]
+    guide = re.sub(
+        r"--version [0-9]+[.][0-9]+[.][0-9]+",
+        "--version " + version,
+        source.read_text(encoding="utf-8"),
+    )
+    destination.write_text(guide, encoding="utf-8", newline="\n")
+
+
 def skill_text(platform, plugin=False):
     text = (SOURCE / "SKILL.md").read_text(encoding="utf-8")
     text = re.sub(r"When asked to update this skill.*?\n\n", "", text, count=1)
@@ -200,7 +210,7 @@ def assemble(platform, target, profile="compact", plugin=False):
     notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
     notices = notices.replace("skills/dazzler-frontend/", "")
     (target / "THIRD_PARTY_NOTICES.md").write_text(notices, encoding="utf-8")
-    shutil.copy2(ROOT / f"platforms/{platform}/README.md", target / "INSTALL.md")
+    write_install_guide(ROOT / f"platforms/{platform}/README.md", target / "INSTALL.md")
     if platform == "codex":
         shutil.copytree(SOURCE / "agents", target / "agents")
     else:
@@ -318,7 +328,7 @@ def build(destination):
             encoding="utf-8",
         )
         shutil.copy2(ROOT / "LICENSE", plugin / "LICENSE")
-        shutil.copy2(ROOT / "platforms/claude/README.md", plugin / "README.md")
+        write_install_guide(ROOT / "platforms/claude/README.md", plugin / "README.md")
         archive(plugin, destination / "dazzler-claude-plugin.zip")
         templates = stage / "dazzler-templates"
         shutil.copytree(SOURCE / "assets/templates", templates)

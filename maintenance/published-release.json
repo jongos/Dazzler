@@ -1,6 +1,6 @@
 {
-  "version": "0.30.0",
-  "verifiedAt": "2026-10-30",
+  "version": "0.32.6",
+  "verifiedAt": "2026-12-18",
   "assets": [
     "dazzler-claude-compact.zip",
     "dazzler-claude-plugin.zip",

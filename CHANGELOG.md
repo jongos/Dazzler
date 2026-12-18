@@ -1,5 +1,15 @@
 # Developer change notes
 
+## 2026-12-18 — Install accuracy and maintenance dependencies
+
+**Changed:** Public guides target the verified 0.32.6 downloads. The field guide identifies source 0.32.7. Packaged installer examples use the archive version. Updated @google/design.md to 0.5.0, Zod to 4.6.7 and source-map-js to 1.3.0.
+
+**Added:** Checks for stale field guide labels and mismatched installer versions in extracted packages.
+
+**Why:** A valid older download could pass link checks yet leave users behind or cause the installer to reject a newer package. The previous maintenance dependencies also carried high-severity advisories.
+
+**Validation:** npm audit reported zero vulnerabilities. All 144 JavaScript tests passed. Python ran 114 tests with four skips and no failures. Live asset links, 204 local documents and 554 preserved files passed verification.
+
 ## 2026-11-08 — 0.32.7: Preserve the Published Archive Pin (unreleased)
 
 **Changed:** Advanced source package/manifests to 0.32.7 and bound the approved gallery-preservation record to that source version. The published 0.32.6 Claude marketplace URL and checksum remain unchanged.
