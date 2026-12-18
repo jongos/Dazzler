@@ -2,18 +2,30 @@
 
 # Dazzler
 
-**Turn a Brief Into a Design With Character.**
+**Tell your agent what someone needs to do. Dazzler designs around that task.**
 
-Dazzler gives your agent the tools to create and refine websites, interfaces, reports and slides. It shapes typography, color and layout around your audience, brand and content.
+Dazzler is a design skill for websites, apps, reports and slides. It helps your agent choose typography, color, layout and imagery while keeping your facts, brand and existing components intact.
 
-Try “Use Dazzler to build a bookshop website where visitors can find new arrivals and reserve a seat at a reading.” Dazzler chooses the visual details and reports what it could verify.
+> Use $dazzler-frontend to build a website for our bookshop. Help readers find new arrivals and reserve a seat at an author reading.
 
-## Put It to Work
+If the shop sells books online, a browsable shelf with staff picks might lead. If tonight’s reading is almost full, the event, time and reservation button deserve the first screen. The same brand can support either layout.
 
-- **Give a product a visual voice.** Build a landing page that explains the offer and makes the next step clear.
-- **Make complex information readable.** Refine a dashboard, chart or report around its most important questions.
-- **Carry a design across formats.** Bring related type, color and hierarchy to interfaces and visual documents.
-- **Improve what already exists.** Ask for a bolder direction, quieter typography, a stronger hierarchy or a focused finishing pass.
+## How Dazzler Works
+
+| Your request | What your agent does |
+| --- | --- |
+| “Make this form easier to scan.” | Keeps the approved design, adjusts grouping and checks the affected states. |
+| “Give our exhibition a visual identity.” | Develops two different ways to tell the story, considers artwork and compares previews when rendering is available. |
+| “Help dispatchers see overdue repairs.” | Prioritizes the working list, tests the main action and checks narrow screens and error recovery. |
+| “Prepare this report for the board.” | Leads with the decision, keeps evidence close and checks page breaks and editability where supported. |
+
+Dazzler chooses how much work to do automatically. You can lock a layout, request a different direction or ask for a read-only critique. Review findings explain what happened, what to change and why. When rendering is unavailable, the agent reports what remains unverified.
+
+## Choose Your Version
+
+**Current source · 0.32.7** includes task-based routing, selective reuse of approved decisions, structural comparison and source-only checks. The repository installer below follows the current branch.
+
+**[Published downloads · 0.32.6](https://github.com/jongos/Dazzler/releases/tag/v0.32.6)** include annotated browser reviews. The Claude marketplace and pinned Gemini command use this release. The gallery contains 30 illustrative examples from an earlier version.
 
 ## Start With the Outcome
 
@@ -28,7 +40,7 @@ Use $dazzler-frontend to refine this dashboard. Make the urgent work easy
 to find while keeping our brand, content and existing components.
 ```
 
-Bring a brief, existing work or a goal. Dazzler chooses the visual details within your requirements.
+For explicit control, add “keep the current layout,” “use our existing fonts,” or “show me two directions.”
 
 [Explore the field guide](https://jongos.github.io/Dazzler/) · [Browse fictional worked examples](https://jongos.github.io/Dazzler/templates/) · [Installation and rollback](maintenance/ONBOARDING.md)
 
@@ -46,6 +58,6 @@ Bring a brief, existing work or a goal. Dazzler chooses the visual details withi
 
 ## Further Reading
 
-[Detailed project reference](REFERENCE.md) · [Notices and credits](REFERENCE.md#notes-and-credits)
+[Roadmap](maintenance/ROADMAP.md) · [Eight-brief comparison](maintenance/value-study/PHASE1-RESULTS.md) · [Detailed project reference](REFERENCE.md) · [Notices and credits](REFERENCE.md#notes-and-credits)
 
-Created by Jon Gosier. Original work is Apache-2.0; fonts and libraries retain their own licenses and attribution. See [LICENSE](LICENSE).
+Feedback and ideas: [Jon Gosier](mailto:jon@filmhedge.com). Original work is Apache-2.0; fonts and libraries retain their own licenses and attribution. See [LICENSE](LICENSE).

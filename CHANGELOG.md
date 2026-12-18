@@ -1,5 +1,15 @@
 # Developer change notes
 
+## 2026-12-18 — Field Guide Edition 14
+
+**Changed:** The README and landing page explain task-led design, focused edits and the difference between current source and published downloads.
+
+**Added:** A roadmap covering editorial work, independent review, comparative testing and the gallery refresh.
+
+**Why:** Help users choose an installation and understand which capabilities are available today.
+
+**Validation:** Field guide browser checks, live download checks, local links and all 554 protected asset hashes passed.
+
 ## 2026-12-18 — Phase B, creative direction (unreleased)
 
 **Changed:** Substantial new compositions use subject, task, audience and available material to compare two organizing relationships. Approved compositions, small edits and read-only reviews retain their boundaries.
