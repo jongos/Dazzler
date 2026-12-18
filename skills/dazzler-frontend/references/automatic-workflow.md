@@ -1,12 +1,6 @@
 # One brief to a finished design
 
-See [composition and refinement](composition.md) for layout contracts and bounded refinement. Preserve intentional repetition; keep advisory findings separate from accessibility failures.
-
-Use [persistent systems](persistent-systems.md) for records, fluid type and token interchange. Read the existing record first.
-
-Choose and operate helpers internally; the user supplies the task.
-
-For new designs or substantial restyles, use [art direction](art-direction.md) to implement the brief. Reuse examples only when selected; helper output is not a finished design.
+Use [execution levels](execution-levels.md) to route by scope and reuse approved decisions. Read only sections needed for this task.
 
 ## 1. Read the situation
 
@@ -43,7 +37,7 @@ For a collection, review dominant surfaces and color area using the color workfl
 
 ## 3. Choose and apply typography
 
-Read [typography.md](typography.md). Invoke `scripts/fonts.py recommend` yourself using the actual reading role, representative project text, needed weights/styles and features. Compare the best viable candidates against the brief. Check every required style, not just a 400-weight sample. A heading face that lacks body glyphs is not a reason to drop the language requirement.
+When type needs selection or revalidation, read [typography.md](typography.md). Invoke `scripts/fonts.py recommend` yourself using the actual reading role, representative project text, needed weights/styles and features. Compare the best viable candidates against the brief. Check every required style, not just a 400-weight sample. A heading face that lacks body glyphs is not a reason to drop the language requirement.
 
 Choose the final family or pairing and use `scripts/fonts.py export` to copy only the necessary files and notices into the authorized project. Import the emitted CSS and use its exact family names and actual weight ranges. Configure hierarchy, line height, measure, fallbacks and appropriate numeric features. Avoid OS font installation and paid/restricted font choices when a suitable project-local option meets the brief.
 
@@ -51,7 +45,7 @@ When an approved existing brand font is already available, preserve it; the bund
 
 ## 4. Choose and apply colors
 
-Read [color-workflow.md](color-workflow.md). Use `scripts/colors.mjs` internally to shortlist palette inspiration when useful and generate a role system from the chosen palette or brand seed. Pick the actual palette/harmony yourself; do not expose CLI arguments or IDs as required user decisions. Preserve locked brand values and inspect diagnostic warnings as well as pass/fail status.
+When color needs selection or revalidation, read [color-workflow.md](color-workflow.md). Use `scripts/colors.mjs` internally to shortlist palette inspiration when useful and generate a role system from the chosen palette or brand seed. Pick the actual palette/harmony yourself; do not expose CLI arguments or IDs as required user decisions. Preserve locked brand values and inspect diagnostic warnings as well as pass/fail status.
 
 Apply [appearance math](color-appearance.md): preserve color-space identity, measure final exported/composited pairs and review neutrals in context. Never infer display calibration or Apple CMF corrections from a palette or screenshot.
 

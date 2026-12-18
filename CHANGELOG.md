@@ -1,5 +1,25 @@
 # Developer change notes
 
+## 2026-12-18 — Phase B, creative direction (unreleased)
+
+**Changed:** Substantial new compositions use subject, task, audience and available material to compare two organizing relationships. Approved compositions, small edits and read-only reviews retain their boundaries.
+
+**Added:** Creative planning, project-scoped repetition checks, task-specific priorities, asset guidance and conditional selection from host-reported preview evidence.
+
+**Why:** Surface treatment alone cannot establish variety. Protect required tasks and accessibility before comparing expressive fit. No winning concept is inferred from a clean automated scan.
+
+**Validation:** 153 JavaScript tests passed. Python ran 114 tests with four skips and no failures. All 554 protected files match. Synthetic fixtures exercise selection logic without claiming a human preference or rerunning the baseline.
+
+## 2026-12-18 — Phase A, proportionate execution (unreleased)
+
+**Changed:** Start with the primary task. Infer quick, standard, art-directed or production effort. Keep full verification coverage and read-only boundaries.
+
+**Added:** Workflow start lists initial and optional references. Matching approved project records permit selective reuse. New directions and mismatches require inspection. Run `node tools/measure_workflow.mjs` for eight reading-budget fixtures.
+
+**Why:** A targeted edit should preserve working decisions without repeating broad discovery. Host agents still interpret the brief and verify record identity.
+
+**Validation:** 150 JS tests passed. Python ran 114 tests with four skips and no failures. All 554 protected files match. Initial guidance totaled 149,601 versus 539,848 normalized bytes for full reference lists. This static comparison excludes subsequent reads and does not measure token savings, elapsed time or implicit activation.
+
 ## 2026-12-18 — Review evidence and maintenance
 
 **Changed:** Reviews distinguish observations, proposed repairs, verified outcomes and reasons. Prefer project design sources. Updated Brotli and pinned current GitHub actions. The release lookup uses the workflow read token without forwarding it on redirects after an anonymous API rate-limit failure.

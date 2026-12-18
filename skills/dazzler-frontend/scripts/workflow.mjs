@@ -8,6 +8,7 @@ import { resolveRefinement } from "./refinement.mjs";
 import { ruleIdFor } from "./review-rules.mjs";
 import { reviewFindings } from "./review.mjs";
 import { planDensity } from "./density.mjs";
+import { direct } from "./creative.mjs";
 import { planComposition } from "./composition-plan.mjs";
 
 export const CASE_REQUIREMENTS = Object.freeze({
@@ -61,10 +62,116 @@ function text(value, label, limit = 2000) {
     throw Error("Invalid " + label);
   return value;
 }
+// The host interprets the brief. Never infer creative freedom from a missing brand record.
+const featureGuides = {
+  coordinatedViews: "coordinated-views.md",
+  operationalState: "operational-state.md",
+  expertSettings: "expert-settings.md",
+};
+function reusePlan(record) {
+  const impacts = {
+    brand: ["type", "palette", "layout", "components"],
+    audience: ["type", "palette", "layout", "components"],
+    medium: ["type", "palette", "layout", "components"],
+    content: ["type", "layout"],
+    language: ["type", "layout", "components"],
+    type: ["type", "layout", "components"],
+    palette: ["palette", "components"],
+    layout: ["layout", "components"],
+    components: ["components", "layout"],
+  };
+  if (record === undefined) return { action: "inspect", keep: [] };
+  object(
+    record,
+    ["project", "currentProject", "revision", "currentRevision", "changes"],
+    "decision record",
+  );
+  for (const key of ["project", "currentProject", "revision", "currentRevision"])
+    text(record[key], key, 256);
+  if (
+    !Array.isArray(record.changes) ||
+    record.changes.length > 9 ||
+    record.changes.some((c) => typeof c !== "string" || !Object.hasOwn(impacts, c))
+  )
+    throw Error("Invalid decision changes");
+  if (record.project !== record.currentProject || record.revision !== record.currentRevision)
+    return { action: "inspect", keep: [] };
+  const affected = new Set(record.changes.flatMap((c) => impacts[c]));
+  return {
+    action: affected.size ? "reconsider" : "reuse",
+    keep: impacts.brand.filter((c) => !affected.has(c)),
+    reconsider: [...affected],
+  };
+}
+function executionPlan(task, references, readOnly, preserve) {
+  const { kind, scope, features, intent } = task;
+  const production =
+    task.delivery === "production" ||
+    features.some((f) =>
+      ["editable", "print", "operationalState", "expertSettings", "coordinatedViews"].includes(f),
+    );
+  const explore =
+    !readOnly &&
+    !preserve &&
+    scope === "substantial" &&
+    (task.direction === "new" ||
+      task.creative !== undefined ||
+      Boolean(task.composition?.medium && task.composition?.activity && intent === "auto") ||
+      ["bolder", "colorize"].includes(intent));
+  const level = production
+    ? "production"
+    : scope === "small"
+      ? "quick"
+      : explore
+        ? "art-directed"
+        : "standard";
+  const first = new Set();
+  if (readOnly) first.add("review-rules.md");
+  else if (explore) first.add("art-direction.md");
+  if (scope === "substantial" || production)
+    first.add(
+      {
+        interface: "frontend-engineering.md",
+        document: "document-design.md",
+        slides: "document-design.md",
+        chart: "visualization.md",
+        illustration: "interactive-illustrations.md",
+      }[kind],
+    );
+  if (["compact", "layout", "adapt"].includes(intent)) first.add("density.md");
+  if (features.includes("data")) first.add("visualization.md");
+  for (const file of references) if (Object.values(featureGuides).includes(file)) first.add(file);
+  if (features.includes("editable") && ["document", "slides"].includes(kind))
+    first.add("native-editing.md");
+  if (production) first.add("delivery-gates.md");
+  for (const file of first) references.add(file);
+  const reuse = reusePlan(task.record);
+  return {
+    level,
+    readOnly,
+    explore,
+    initial: [...first],
+    onDemand: [...references].filter((f) => !first.has(f)),
+    reuse: explore ? { action: "inspect", keep: [] } : reuse,
+  };
+}
+
 export function planWorkflow(task = {}) {
   object(
     task,
-    ["kind", "framework", "scope", "intent", "features", "density", "composition"],
+    [
+      "kind",
+      "framework",
+      "scope",
+      "intent",
+      "features",
+      "density",
+      "composition",
+      "delivery",
+      "direction",
+      "record",
+      "creative",
+    ],
     "workflow task",
   );
   const {
@@ -97,6 +204,10 @@ export function planWorkflow(task = {}) {
     )
   )
     throw Error("Invalid workflow features");
+  if (task.delivery !== undefined && !["draft", "production"].includes(task.delivery))
+    throw Error("Invalid delivery");
+  if (task.direction !== undefined && !["new", "existing"].includes(task.direction))
+    throw Error("Invalid direction");
   const refinement = resolveRefinement({ intent });
   const compositionSupported = ["interface", "document", "slides"].includes(kind);
   if (!compositionSupported && task.composition !== undefined)
@@ -107,13 +218,30 @@ export function planWorkflow(task = {}) {
     ...(intent === "compact" ? { preference: "compact" } : {}),
     ...densityInput,
   };
+  if (
+    task.composition !== undefined &&
+    (!task.composition || typeof task.composition !== "object" || Array.isArray(task.composition))
+  )
+    throw Error("Invalid composition input");
+  if (
+    task.composition?.existingSystem !== undefined &&
+    typeof task.composition.existingSystem !== "boolean"
+  )
+    throw Error("Invalid existingSystem");
   const composition = compositionSupported
-    ? planComposition(task.composition === undefined ? {} : task.composition, {
-        kind,
-        scope,
-        readOnly: refinement.readOnly,
-        sharedDensity,
-      })
+    ? planComposition(
+        task.direction === "existing"
+          ? { ...task.composition, existingSystem: true }
+          : task.composition === undefined
+            ? {}
+            : task.composition,
+        {
+          kind,
+          scope,
+          readOnly: refinement.readOnly,
+          sharedDensity,
+        },
+      )
     : undefined;
   const density = planDensity({
     existingSystem: scope === "small",
@@ -135,11 +263,7 @@ export function planWorkflow(task = {}) {
   )
     ids.add("density");
   for (const feature of features) {
-    const reference = {
-      coordinatedViews: "coordinated-views.md",
-      operationalState: "operational-state.md",
-      expertSettings: "expert-settings.md",
-    }[feature];
+    const reference = featureGuides[feature];
     if (reference) references.add(reference);
   }
   if (["interface", "document"].includes(kind)) references.add("gdc.md");
@@ -183,17 +307,41 @@ export function planWorkflow(task = {}) {
     else ids.add("behavior");
   }
   for (const feature of features) ids.add(feature === "editable" ? "editability" : feature);
+  const normalized = {
+    kind,
+    framework,
+    scope,
+    intent,
+    features: [...features],
+    ...(task.density !== undefined ? { density: structuredClone(task.density) } : {}),
+    ...(task.composition !== undefined ? { composition: structuredClone(task.composition) } : {}),
+    ...(task.delivery !== undefined ? { delivery: task.delivery } : {}),
+    ...(task.creative !== undefined ? { creative: structuredClone(task.creative) } : {}),
+    ...(task.record !== undefined ? { record: structuredClone(task.record) } : {}),
+    ...(task.direction !== undefined ? { direction: task.direction } : {}),
+  };
+  const execution = executionPlan(
+    normalized,
+    references,
+    refinement.readOnly,
+    scope === "small" ||
+      refinement.readOnly ||
+      composition?.status === "preserve" ||
+      task.direction === "existing",
+  );
+  const creative =
+    task.creative !== undefined || (composition?.alternatives.length && execution.explore)
+      ? direct(normalized, composition, density, refinement.readOnly)
+      : undefined;
+  if (creative?.candidates.length) {
+    references.add("creative.md");
+    execution.initial.push("creative.md");
+  }
   return {
     schemaVersion: 1,
-    task: {
-      kind,
-      framework,
-      scope,
-      intent,
-      features: [...features],
-      ...(task.density !== undefined ? { density: structuredClone(task.density) } : {}),
-      ...(task.composition !== undefined ? { composition: structuredClone(task.composition) } : {}),
-    },
+    ...(creative ? { creative } : {}),
+    task: normalized,
+    execution,
     density,
     ...(composition ? { composition } : {}),
     readOnly: refinement.readOnly,
@@ -389,14 +537,22 @@ export function assessEvidence(input) {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href)
   await cli(
-    "workflow.mjs plan|assess INPUT.json",
+    "workflow.mjs plan|start|assess INPUT.json",
     {},
     async (_v, args) => {
-      if (!["plan", "assess"].includes(args[0]) || !args[1])
-        throw Error("Use plan or assess with an input file");
+      if (!["plan", "start", "assess"].includes(args[0]) || !args[1])
+        throw Error("Use plan, start or assess with an input file");
       const input = await readJSON(args[1]);
       console.log(
-        JSON.stringify(args[0] === "plan" ? planWorkflow(input) : assessEvidence(input), null, 2),
+        JSON.stringify(
+          args[0] === "start"
+            ? planWorkflow(input).execution
+            : args[0] === "plan"
+              ? planWorkflow(input)
+              : assessEvidence(input),
+          null,
+          2,
+        ),
       );
     },
     2,

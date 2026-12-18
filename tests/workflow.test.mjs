@@ -272,3 +272,67 @@ test("Component selection is scoped to substantial interfaces", () => {
     assert(!plan.references.includes("component-foundations.md"));
   }
 });
+
+test("Effort changes reading order without dropping review obligations", () => {
+  for (const kind of ["interface", "document", "slides", "chart", "illustration"]) {
+    const quick = planWorkflow({ kind, scope: "small" });
+    assert.equal(quick.execution.level, "quick");
+    assert.equal(quick.execution.initial.length, 0);
+    const standard = planWorkflow({ kind });
+    assert.equal(standard.execution.level, "standard");
+    const creative = planWorkflow({ kind, direction: "new" });
+    assert.equal(creative.execution.level, "art-directed");
+    const final = planWorkflow({ kind, direction: "new", delivery: "production" });
+    assert.equal(final.execution.level, "production");
+    assert(final.execution.explore);
+    assert.deepEqual(final.checks, standard.checks);
+    assert.deepEqual(planWorkflow(final.task), final);
+    assert.deepEqual(
+      new Set([...final.execution.initial, ...final.execution.onDemand]),
+      new Set(final.references),
+    );
+  }
+});
+test("Approved layouts and read-only tasks suppress alternatives", () => {
+  const composition = { medium: "website", activity: "compare" };
+  for (const task of [
+    { direction: "existing", composition },
+    { intent: "critique", direction: "new", composition },
+    { intent: "audit", delivery: "production", composition },
+  ]) {
+    const p = planWorkflow(task);
+    assert.equal(p.execution.explore, false);
+    assert.deepEqual(p.composition.alternatives, []);
+    if (task.intent) assert(p.execution.readOnly);
+  }
+  assert.throws(() => planWorkflow({ direction: "existing", composition: null }));
+  assert.throws(() => planWorkflow({ delivery: "skip" }));
+  const p = route({
+    kind: "document",
+    workflow: { features: ["editable"], direction: "existing" },
+  }).workflow;
+  assert(p.execution.initial.includes("native-editing.md"));
+  assert(p.checks.some((c) => c.id === "editability"));
+});
+
+test("Reuse is scoped to confirmed records and never transfers review results", () => {
+  const record = {
+    project: "p",
+    currentProject: "p",
+    revision: "r",
+    currentRevision: "r",
+    changes: [],
+  };
+  const plan = planWorkflow({ record });
+  assert.equal(plan.execution.reuse.keep.length, 4);
+  assert.deepEqual(planWorkflow({ record, direction: "new" }).execution.reuse.keep, []);
+  assert(plan.checks.every((c) => c.status === "not-run"));
+  for (const mismatch of [{ currentProject: "other" }, { currentRevision: "other" }])
+    assert.deepEqual(planWorkflow({ record: { ...record, ...mismatch } }).execution.reuse.keep, []);
+  assert.deepEqual(
+    route({ workflow: { record: { ...record, changes: ["language"] } } }).workflow.execution.reuse
+      .keep,
+    ["palette"],
+  );
+  assert.throws(() => planWorkflow({ record: { ...record, changes: ["unknown"] } }));
+});

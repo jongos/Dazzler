@@ -18,20 +18,13 @@ Use installed resources listed in `references/package-profile.json`, or the full
 
 `Use $dazzler-frontend to ...` is enough. Infer purpose and audience, then choose fonts, colors, composition and interactions. Preserve the user's brand, stack, facts and constraints. Ask only for essential inputs; offer [controls](references/design-controls.md) when requested.
 
-Use [art direction](references/art-direction.md): interpret the brief, content and audience before choosing intensity. White, neutral, dark and colored surfaces are equal options, not defaults. Never impose a house palette or decorative treatment. Use [open web composition](references/web-design-space.md); never ship helper defaults. Then use [the automatic workflow](references/automatic-workflow.md). Small fixes preserve the existing system. Consult [interface craft](references/interface-craft.md) for component details.
+Start with the reader's first task and the content that makes this project distinctive. Choose effort silently. Quick edits preserve the system. Standard work solves the brief. For substantial new designs follow [creative selection](references/creative.md). Production adds delivery checks to the relevant approach. Audits and critiques remain read-only.
 
-Use [execution review](references/execution-review.md) for task coverage, density and refinement budgets; [visual decisions](references/visual-decisions.md) for substantial-work structure comparisons.
-
-Read the existing [design record](references/persistent-systems.md) before substantial work.
+For a clear small edit, work directly and check affected states. Otherwise infer the task internally and use `node scripts/workflow.mjs start task.json` when useful. Read only relevant initial guidance, then open other references for an actual decision or check. See [routing](references/execution-levels.md) for inputs and reuse, [workflow](references/automatic-workflow.md) for craft. Preserve [art direction](references/art-direction.md), approved layouts and brand constraints. No default palette or surface.
 
 ## Typography, color and editorial craft
 
-Apply [the design principles](references/design-philosophy.md): protected English Title Case, 60ch maximum body measure, spacing-based grids, purposeful character appropriate to the brief, shipped open fonts and labeled red danger states. User, brand and language choices win. Preserve established choices for small refinements; use the relevant offline helper:
-
-```shell
-python scripts/fonts.py recommend --role body --mood literary --text "Actual representative copy"
-node scripts/colors.mjs explore --config color-intent.json --out NEW_DIRECTORY
-```
+Apply [the design principles](references/design-philosophy.md): protected English Title Case, 60ch maximum body measure, spacing-based grids, purposeful character appropriate to the brief, shipped open fonts and labeled red danger states. User, brand and language choices win. Reuse approved decisions. Only explore type or color when needed.
 
 Filter fonts by actual text coverage, weights, genuine italics, numeric features and loading budget. Read `references/fonts/<id>.md` only for a shortlisted family; use [the font index](references/font-catalog.md) to browse. [Typography](references/typography.md) covers export, fallbacks and licensing. Export needed files with their notices; do not relax script/style requirements or install OS fonts silently.
 
@@ -43,7 +36,7 @@ Apply [editorial craft](references/editorial-craft.md) to copy you create or may
 
 ## Select relevant capabilities
 
-For starting directions, use [recipes](references/design-recipes.md) and [starter prompts](references/starters.md).
+For missing direction consult [recipes](references/design-recipes.md) and [starter prompts](references/starters.md).
 
 Use [local runtime guidance](references/local-runtime.md) for integrity, routing and missing runtimes. Core helpers run offline. Disclose unavailable checks.
 
