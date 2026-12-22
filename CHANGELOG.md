@@ -1,5 +1,15 @@
 # Developer change notes
 
+## 2026-12-22 — Publish the 0.32.8 installation links
+
+**Changed** Point the README, field guide, setup instructions and platform guides to the verified 0.32.8 downloads.
+
+**Added** A refreshed release inventory for all 16 files.
+
+**Why** Users should get the same build whether they follow the guide, download a ZIP or use the Claude marketplace.
+
+**Validation** Verified the release tag, 16 asset digests, published Claude plugin, guide interactions and install links. Confirmed the gallery is unchanged.
+
 ## 2026-12-22 — 0.32.8: Conceptual divergence
 
 **Changed** Substantial new work compares ways to accomplish the task before choosing a visual treatment. Documents explore reading paths, decks explore how the argument unfolds, and charts and illustrations explore how viewers follow relationships. Existing projects and small edits retain their scope.

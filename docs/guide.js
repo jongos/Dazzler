@@ -16,7 +16,7 @@ const hosts = {
     "Start your prompt with /dazzler:dazzler-frontend.",
   ],
   gemini: [
-    "gemini extensions install https://github.com/jongos/Dazzler --ref v0.32.6",
+    "gemini extensions install https://github.com/jongos/Dazzler --ref v0.32.8",
     "Review consent, refresh Gemini, then ask it to use Dazzler.",
   ],
   cursor: [

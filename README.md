@@ -26,7 +26,7 @@ Keep our table component, brand colors and technicians’ full names.
 
 That last line changes the design. If a name won’t fit on a phone, the agent can put the technician on a second line. If reassignment fails, the dispatcher should still see who owns the repair and how to retry.
 
-**Working from source?** This checkout contains **0.32.8**. The installer follows the default branch. The [published downloads](https://github.com/jongos/Dazzler/releases/tag/v0.32.6), Claude marketplace and pinned Gemini command use **0.32.6**. See [installation and rollback](maintenance/ONBOARDING.md).
+**Want a pinned version?** Use the [0.32.8 downloads](https://github.com/jongos/Dazzler/releases/tag/v0.32.8), Claude marketplace or pinned Gemini command. The source installer follows the default branch. See [installation and rollback](maintenance/ONBOARDING.md).
 
 ## See What Changes With the Task
 
