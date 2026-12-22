@@ -17,8 +17,8 @@ PLATFORMS = ("codex", "claude", "gemini", "cursor", "copilot", "grokbot")
 def write_install_guide(source, destination):
     version = json.loads((ROOT / "package.json").read_text())["version"]
     guide = re.sub(
-        r"--version [0-9]+[.][0-9]+[.][0-9]+",
-        "--version " + version,
+        r"(--version |--ref v|/releases/(?:download|tag)/v|/tree/v)\d+\.\d+\.\d+",
+        lambda match: match[1] + version,
         source.read_text(encoding="utf-8"),
     )
     destination.write_text(guide, encoding="utf-8", newline="\n")

@@ -1,3 +1,4 @@
+import { mediumProfile } from "./medium.mjs";
 const modes = {
   operate: [
     "item → action → outcome",
@@ -19,28 +20,36 @@ const modes = {
   understand: ["question → pattern → exception", "clear", "Keep caveats beside evidence."],
 };
 export function experience(task, composition, readOnly) {
+  const medium = mediumProfile(task.kind);
   const activity =
     composition?.activity ??
     (task.features.includes("data")
       ? "compare"
-      : ({ interface: "operate", document: "read", slides: "decide" }[task.kind] ?? "understand"));
+      : ({
+          interface: "operate",
+          document: "read",
+          slides: task.editorial ? "decide" : "understand",
+        }[task.kind] ?? "understand"));
   const [attention, tone, disclosure] = modes[activity] ?? modes.understand;
   return {
     attention,
     disclosure,
     provisionalTone: tone,
     audience: task.creative?.audience,
-    guidance: task.features.includes("expertSettings")
-      ? "Expose frequent controls and optional shortcuts. Keep safeguards visible."
-      : "Label the first step. Reveal advanced choices on demand.",
+    guidance: medium
+      ? "Keep the audience’s task and all source qualifications visible in the finished work."
+      : task.features.includes("expertSettings")
+        ? "Expose frequent controls and optional shortcuts. Keep safeguards visible."
+        : "Label the first step. Reveal advanced choices on demand.",
     preserve:
       readOnly ||
       task.scope === "small" ||
       task.direction === "existing" ||
       composition?.status === "preserve" ||
       !!task.density?.locked,
-    verify:
-      "Check grouping, visual load, useful facts and choices separately. Measure steps and recovery. Test first impressions independently.",
+    verify: medium
+      ? "Compare the same task with identical content in the delivered medium. Check the opening and hardest interior or detail after repairs."
+      : "Check grouping, visual load, useful facts and choices separately. Measure steps and recovery. Test first impressions independently.",
   };
 }
 export function observe() {

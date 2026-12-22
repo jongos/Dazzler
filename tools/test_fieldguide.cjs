@@ -7,7 +7,10 @@ const fs = require("node:fs/promises"),
   const out = path.resolve(process.argv[2] || "dist/fieldguide-review");
   await fs.mkdir(out, { recursive: true });
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const page = await browser.newPage({
+    reducedMotion: "reduce",
+    viewport: { width: 1440, height: 1000 },
+  });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   try {
@@ -16,7 +19,9 @@ const fs = require("node:fs/promises"),
     assert(
       await page.evaluate(
         () =>
-          document.fonts.check('16px "Work Sans"') && document.fonts.check('24px "Young Serif"'),
+          document.fonts.check('700 24px "Oswald"') &&
+          document.fonts.check('16px "Work Sans"') &&
+          document.fonts.check('24px "Young Serif"'),
       ),
     );
     await page.screenshot({ path: path.join(out, "guide-desktop.png") });
@@ -32,6 +37,46 @@ const fs = require("node:fs/promises"),
       axe.violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target) })),
       [],
     );
+    const images = page.locator(".showcase-grid img");
+    assert.equal(await images.count(), 30);
+    for (const image of await images.all()) {
+      await image.scrollIntoViewIfNeeded();
+      await image.evaluate((img) => img.decode());
+    }
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (text) => {
+            window.copiedText = text;
+          },
+        },
+        configurable: true,
+      }),
+    );
+    const reading = page.locator('[data-scene="reading"]');
+    await reading.focus();
+    await page.keyboard.press("Space");
+    assert.equal(await reading.getAttribute("aria-pressed"), "true");
+    assert(await page.locator("#reading").isVisible());
+    assert(await page.locator("#shelf").isHidden());
+    await page.locator("#copy-example").click();
+    assert.match(await page.evaluate(() => window.copiedText), /Mira Bell/);
+    await page.locator('[data-scene="shelf"]').click();
+    assert.match(await page.locator("#first-prompt").textContent(), /staff picks/);
+    await page.locator("#host").selectOption("claude");
+    await page.locator("#copy-command").click();
+    assert.match(await page.evaluate(() => window.copiedText), /^claude plugin/);
+    await page.locator("#task").selectOption("slides");
+    await page.locator("#copy-prompt").click();
+    assert.match(
+      await page.evaluate(() => window.copiedText),
+      /^\/dazzler:dazzler-frontend .*slide deck/,
+    );
+    await page.locator("#host").selectOption("portable");
+    assert(await page.locator("#copy-command").isHidden());
+    await page.locator("#task").selectOption("website");
+    await page.locator("#host").selectOption("codex");
+
     await page.locator("#brief").fill('<img src=x onerror="alert(1)"> A bookshop.');
     assert((await page.locator("#built-prompt").textContent()).includes("<img"));
     assert.equal(await page.locator("#built-prompt img").count(), 0);
@@ -45,9 +90,11 @@ const fs = require("node:fs/promises"),
     await page.locator("#search").fill("zz-no-match");
     assert.equal(await page.locator(".showcase-grid article:visible").count(), 0);
     assert.match(await page.locator("#results").textContent(), /^0 of/);
-    await page.locator("#search").fill("");
-    await page.locator('[data-filter="all"]').click();
+    await page.locator("#reset").click();
+    assert.equal(await page.locator("#search").inputValue(), "");
     assert.equal(await page.locator(".showcase-grid article:visible").count(), 30);
+    assert.equal(await page.locator("#reset").isVisible(), false);
+
     await page.locator('[data-filter="docx"]').focus();
     await page.keyboard.press("Space");
     assert.equal(await page.locator(".showcase-grid article:visible").count(), 10);
@@ -68,7 +115,13 @@ const fs = require("node:fs/promises"),
     );
     await page.locator("#host").selectOption("gemini");
     assert.match(await page.locator("#install-command").textContent(), /gemini extensions install/);
-    for (const width of [390, 768, 1440]) {
+    assert.match(
+      await page.locator("#built-prompt").textContent(),
+      /^Use Dazzler to .*A local bookshop/,
+    );
+    await page.locator("#host").selectOption("codex");
+    await page.evaluate(() => (document.querySelector("#notice").textContent = ""));
+    for (const width of [320, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: 1000 });
       await page.evaluate(() => scrollTo(0, 0));
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));

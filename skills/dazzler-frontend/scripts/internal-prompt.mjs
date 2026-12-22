@@ -1,4 +1,5 @@
 // Compare host-authored design instructions, never execute or publish their text.
+import { mediumProfile } from "./medium.mjs";
 import { createHash } from "node:crypto";
 const axes = ["lead", "structure", "journey", "material", "rhythm"];
 function text(s) {
@@ -29,6 +30,7 @@ function shape(o, partial = false) {
 function words(s) {
   return new Set(
     text(s)
+      .normalize("NFKC")
       .toLowerCase()
       .match(/[\p{L}\p{N}]+/gu) ?? [],
   );
@@ -38,16 +40,216 @@ function overlap(a, b) {
     y = words(b);
   return [...x].filter((w) => y.has(w)).length / Math.max(1, Math.min(x.size, y.size));
 }
+// Cheap capability check before the host invests in three detailed prompts.
+// The host supplies equivalent role names. Word overlap can flag repetition,
+// but cannot verify a thesis, a user journey or an aesthetic judgment.
+
+const roleAxis = {
+  decision: "lead",
+  object: "lead",
+  organization: "structure",
+  interaction: "journey",
+  feedback: "journey",
+  agency: "journey",
+};
+
+const productRoles = Object.keys(roleAxis);
+
+function budget(task) {
+  const medium = task.composition?.medium;
+  if (task.scope === "small") return 0;
+  if (task.kind && task.kind !== "interface") {
+    const evidence = task.editorial?.facts?.length ?? 0;
+    const tasks = task.composition?.tasks?.length ?? 0;
+    return evidence > 3 || tasks > 2
+      ? 5
+      : evidence > 1 || tasks > 1 || task.features?.includes("data")
+        ? 4
+        : 3;
+  }
+  if (
+    medium === "application" ||
+    (!medium &&
+      (task.composition?.activity === "operate" ||
+        task.features?.some((k) =>
+          ["operationalState", "coordinatedViews", "expertSettings"].includes(k),
+        )))
+  )
+    return 7;
+  return 5;
+}
+function checksPass(values, length) {
+  if (!Array.isArray(values) || values.length !== length) throw Error("Invalid constraint checks");
+  for (const v of values) if (typeof v !== "boolean") throw Error("Invalid constraint checks");
+  return values.every(Boolean);
+}
+
+// Resolve the proposed reading order against the validated source. A candidate
+// supplies IDs only. A fact and its qualification always travel together.
+function evidenceGroups(groups, editorial) {
+  if (!editorial?.facts) {
+    if (groups !== undefined) throw Error("Evidence groups require editorial evidence");
+    return;
+  }
+  if (!Array.isArray(groups) || !groups.length || groups.length > editorial.facts.length)
+    throw Error("Invalid evidence groups");
+  const remaining = new Map(editorial.facts.map((f) => [f.id, f]));
+  const resolved = Array.from(groups, (group) => {
+    if (!Array.isArray(group) || !group.length || group.length > remaining.size)
+      throw Error("Invalid evidence group");
+    return Array.from(group, (id) => {
+      const fact = remaining.get(id);
+      if (!fact) throw Error("Unknown or repeated evidence");
+      remaining.delete(id);
+      return fact;
+    });
+  });
+  if (remaining.size) throw Error("Missing evidence");
+  return resolved;
+}
+
+function shortlist(pool, task, brief, free) {
+  if (!Array.isArray(pool) || pool.length < 3 || pool.length > 10)
+    throw Error("Expected three to ten theses");
+  const required = task.composition?.tasks?.map((t) => t.id) ?? [];
+  const profile = mediumProfile(task.kind);
+  // Keep the original host schema compatible. A pool must use one vocabulary.
+  const native = profile && pool.some((item) => item && Object.hasOwn(item, profile.roles[0]));
+  const roles = native ? profile.roles : productRoles;
+  const axis = native
+    ? Object.fromEntries(
+        roles.map((k, i) => [k, ["lead", "structure", "journey", "structure", "journey"][i]]),
+      )
+    : roleAxis;
+  const structural = native
+    ? roles.slice(0, 3)
+    : ["decision", "object", "organization", "interaction"];
+  const unlocked = roles.filter((k) => free.includes(axis[k]));
+  const ids = new Set();
+  const candidates = Array.from(pool, (item) => {
+    fields(item, [
+      "id",
+      ...roles,
+      "principle",
+      "checks",
+      "covers",
+      "fit",
+      ...(native ? ["groups"] : []),
+    ]);
+    const id = text(item.id);
+    if (ids.has(id)) throw Error("Duplicate thesis id");
+    ids.add(id);
+    const model = Object.fromEntries(roles.map((k) => [k, text(item[k])]));
+    if (!roles.every((k) => model[k].length <= 240 && words(model[k]).size))
+      throw Error("Invalid thesis role");
+    if (native) {
+      const groups = evidenceGroups(item.groups, task.editorial);
+      if (groups) {
+        model.groups = groups.map((g) => g.map((f) => f.id));
+        if (
+          !free.includes("journey") &&
+          model.groups.flat().some((id, i) => id !== task.editorial.facts[i].id)
+        )
+          throw Error("Preserve the supplied evidence order");
+      }
+    }
+    if (item.principle !== undefined) model.principle = text(item.principle);
+    if (!["strong", "adequate", "reject"].includes(item.fit)) throw Error("Invalid task fit");
+    const checked = checksPass(item.checks, brief.constraints.length);
+    if (
+      !Array.isArray(item.covers) ||
+      item.covers.length > 24 ||
+      !Array.from(item.covers).every((k) => required.includes(k)) ||
+      new Set(item.covers).size !== item.covers.length
+    )
+      throw Error("Invalid task coverage");
+    return {
+      id,
+      model,
+      strong: Number(item.fit === "strong"),
+      eligible: checked && item.fit !== "reject" && required.every((k) => item.covers.includes(k)),
+      key: createHash("sha256")
+        .update(JSON.stringify(unlocked.map((k) => model[k])))
+        .digest("hex"),
+    };
+  })
+    .filter((c) => c.eligible)
+    .sort((a, b) => a.key.localeCompare(b.key));
+
+  // Group membership and reading order can be locked independently.
+  const membership = (c) =>
+    JSON.stringify(c.model.groups.map((g) => JSON.stringify([...g].sort())).sort());
+  if (native && task.editorial?.facts && !free.includes("structure")) {
+    if (new Set(candidates.map(membership)).size > 1) throw Error("Preserve evidence grouping");
+  }
+  // Keep only observable distinctions on unlocked axes. Different metaphors
+  // never earn credit. Cache distances once for at most 45 pairs.
+  const core = axes.slice(0, 3).filter((k) => free.includes(k));
+  const distances = candidates.map((a, i) =>
+    candidates.slice(0, i).map((b) => {
+      const differences = new Set();
+      let distance = 0;
+      for (const k of unlocked) {
+        const similarity = overlap(a.model[k], b.model[k]);
+        if (similarity >= 0.65) continue;
+        if (structural.includes(k)) differences.add(axis[k]);
+        distance++;
+      }
+      // Moving intact blocks can change the opener and apparent sequence
+      // together. Count that as one move when their organization is unchanged.
+      if (
+        native &&
+        a.model.groups &&
+        free.includes("structure") &&
+        !differences.has("structure") &&
+        membership(a) === membership(b) &&
+        JSON.stringify(a.model.groups.flat()) !== JSON.stringify(b.model.groups.flat())
+      )
+        return -1;
+      return differences.size >= Math.min(2, core.length) ? distance : -1;
+    }),
+  );
+  let best;
+  for (let i = 2; i < candidates.length; i++)
+    for (let j = 1; j < i; j++)
+      for (let k = 0; k < j; k++) {
+        const pairs = [distances[i][j], distances[i][k], distances[j][k]];
+        if (Math.min(...pairs) < 0) continue;
+        const trio = [candidates[i], candidates[j], candidates[k]];
+        // Lexicographic order: task fit, weakest pair, total separation.
+        const fit = trio.filter((c) => c.strong).length;
+        const nearest = Math.min(...pairs);
+        const total = pairs.reduce((sum, n) => sum + n, 0);
+        if (
+          !best ||
+          fit > best.fit ||
+          (fit === best.fit &&
+            (nearest > best.nearest || (nearest === best.nearest && total > best.total)))
+        )
+          best = { trio, fit, nearest, total };
+      }
+  return best?.trio;
+}
+
 const retry = () => ({ status: "regenerate" });
-export function internalPrompt(input, mode) {
-  const result = select(input, mode);
+export function internalPrompt(input, mode, context = {}) {
+  const result = select(input, mode, context);
   // Accidental serialization of the private result must not expose the brief or outcome.
   Object.defineProperty(result, "toJSON", { value: () => undefined });
   return result;
 }
-function select(input, mode) {
+function select(input, mode, context) {
   if (!["new", "existing", "audit", "inspect"].includes(mode)) throw Error("Invalid design mode");
-  if (input === undefined) return { status: "prepare", mode };
+  const target = mode === "new" ? budget(context) : 0;
+  const profile = mediumProfile(context.kind);
+  if (input === undefined) {
+    const prepare = { status: "prepare", mode };
+    if (target) {
+      prepare.thesisTarget = target;
+      if (profile) prepare.roles = profile.roles;
+    }
+    return prepare;
+  }
   if (mode === "inspect") throw Error("Identify new or existing work first");
   fields(input, [
     "request",
@@ -58,6 +260,7 @@ function select(input, mode) {
     "default",
     "history",
     "locks",
+    "theses",
     "options",
   ]);
   const {
@@ -73,9 +276,10 @@ function select(input, mode) {
   const brief = { request: text(request), audience: text(audience), task: text(task) };
   if (!Array.isArray(constraints) || constraints.length > 64)
     throw Error("Invalid prompt constraints");
-  brief.constraints = constraints.map(text);
+  brief.constraints = Array.from(constraints, text);
   if (mode !== "new") {
     if (
+      input.theses !== undefined ||
       options !== undefined ||
       input.default !== undefined ||
       input.locks !== undefined ||
@@ -100,16 +304,28 @@ function select(input, mode) {
     };
   }
   if (baseline !== undefined) throw Error("Use existing direction for continuing work");
-  const obvious = shape(input.default),
-    locks = shape(rawLocks, true);
+  const locks = shape(rawLocks, true);
   if (!Array.isArray(history) || history.length > 12) throw Error("Invalid prompt history");
-  const previous = history.map((h) => shape(h));
+  const previous = Array.from(history, (h) => shape(h));
+  const free = axes.filter((k) => !(k in locks));
+  const core = free.filter((k) => axes.indexOf(k) < 3);
+  let trio;
+  if (input.theses !== undefined) {
+    if (!target || !core.length) throw Error("Preserve the fixed workflow");
+    const requirements = context.composition?.requirements ?? [];
+    if (requirements.some((r) => !brief.constraints.includes(r.trim())))
+      throw Error("Include every composition requirement in constraints");
+    trio = shortlist(input.theses, context, brief, free);
+    if (!trio) return retry();
+    if (options === undefined)
+      return { status: "develop", theses: trio.map(({ id, model }) => ({ id, ...model })) };
+  }
   if (!Array.isArray(options) || options.length !== 3)
     throw Error("Need exactly three prompt guidelines");
-  const free = axes.filter((k) => !(k in locks));
+  const obvious = shape(input.default);
   const distance = (a, b) =>
     free.reduce((n, k) => n + (a[k] !== b[k] ? (axes.indexOf(k) < 3 ? 2 : 1) : 0), 0);
-  const guides = options.map((o) => {
+  const guides = Array.from(options, (o) => {
     fields(o, [
       "id",
       "shape",
@@ -125,19 +341,17 @@ function select(input, mode) {
     const guide = Object.fromEntries(
       ["id", "opening", "organization", "art", "adapt", "anchor"].map((k) => [k, text(o[k])]),
     );
-    if (
-      typeof o.usable !== "boolean" ||
-      !Array.isArray(o.checks) ||
-      o.checks.length !== constraints.length ||
-      o.checks.some((v) => typeof v !== "boolean")
-    )
-      throw Error("Check usability and every constraint");
+    if (typeof o.usable !== "boolean") throw Error("Check usability");
+    const checked = checksPass(o.checks, constraints.length);
+    const thesis = trio?.find((c) => c.id === guide.id);
     return {
       ...guide,
+      ...(thesis ? { thesis: thesis.model } : {}),
       shape: normalized,
       eligible:
+        (!trio || thesis !== undefined) &&
         o.usable &&
-        o.checks.every(Boolean) &&
+        checked &&
         Object.keys(locks).every((k) => normalized[k] === locks[k]),
     };
   });
@@ -151,15 +365,15 @@ function select(input, mode) {
     if (!g.eligible) return retry();
     if (
       !words(g.anchor).size ||
-      ![brief.request, ...brief.constraints].some((s) =>
-        s.toLowerCase().includes(g.anchor.toLowerCase()),
-      ) ||
+      ![
+        brief.request,
+        ...brief.constraints,
+        ...(context.editorial?.facts?.flatMap((f) => [f.text, f.qualification]) ?? []),
+      ].some((s) => s.toLowerCase().includes(g.anchor.toLowerCase())) ||
       ![g.opening, g.organization, g.art].join(" ").toLowerCase().includes(g.anchor.toLowerCase())
     )
       return retry();
   }
-  const core = free.filter((k) => axes.indexOf(k) < 3);
-
   for (let i = 0; i < 3; i++)
     for (let j = 0; j < i; j++) {
       const a = guides[i],
@@ -188,12 +402,22 @@ function select(input, mode) {
     .map((g) => {
       const peers = guides.filter((h) => h !== g).map((h) => distance(g.shape, h.shape));
       const nearest = Math.min(...[obvious, ...previous].map((h) => distance(g.shape, h)));
-      return { id: g.id, nearest, separation: Math.min(...peers), total: peers[0] + peers[1] };
+      return {
+        id: g.id,
+        fit: trio?.find((c) => c.id === g.id)?.strong ?? 0,
+        nearest,
+        separation: Math.min(...peers),
+        total: peers[0] + peers[1],
+      };
     })
-    .sort((a, b) => b.nearest - a.nearest || b.separation - a.separation || b.total - a.total);
+    .sort(
+      (a, b) =>
+        b.fit - a.fit || b.nearest - a.nearest || b.separation - a.separation || b.total - a.total,
+    );
   const leader = ranked[0];
   const tied = ranked.filter(
     (r) =>
+      r.fit === leader.fit &&
       r.nearest === leader.nearest &&
       r.separation === leader.separation &&
       r.total === leader.total,
@@ -207,13 +431,29 @@ function select(input, mode) {
       .digest("hex");
   const best = tied.sort((a, b) => key(a).localeCompare(key(b)))[0];
   const { eligible, ...direction } = guides.find((g) => g.id === best.id);
+  const grouped = direction.thesis?.groups
+    ? evidenceGroups(direction.thesis.groups, context.editorial)
+    : undefined;
+  // Never replace a public editorial plan with private selection data.
+  const reading = grouped
+    ? structuredClone({
+        decision: context.editorial.decision,
+        groups: grouped,
+        display: context.editorial.display,
+        next: context.editorial.next,
+      })
+    : undefined;
   return {
     status: "selected",
     prompt: {
       brief,
       direction,
-      instruction:
-        "Apply the shared constraints first. Implement this direction without blending alternatives. Verify against the brief.",
+      ...(reading ? { reading } : {}),
+      instruction: profile
+        ? "Follow the selected relationship. " + profile.verify
+        : trio
+          ? "Preserve the selected decision, grouping, action and feedback through both previews. Check all required outcomes before styling and after repair."
+          : "Apply the shared constraints first. Implement this direction without blending alternatives. Verify against the brief.",
     },
   };
 }

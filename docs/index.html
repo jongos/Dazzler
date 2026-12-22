@@ -20,86 +20,157 @@
           ><img src="assets/dazzler-logo.svg" alt="" width="38" height="38" />Dazzler</a
         >
         <nav aria-label="Field guide">
-          <a href="#start">Start</a><a href="#control">Make a Brief</a
-          ><a href="#templates">Examples</a><a href="#installation">Install</a>
+          <a href="#start">How It Works</a>
+          <a href="#control">Make a Brief</a>
+          <a href="#templates">Examples</a>
+          <a class="nav-install" href="#installation">Install<span> Dazzler</span> ↓</a>
         </nav>
       </div>
     </header>
     <main id="main">
-      <div class="wrap hero" id="title">
-        <div>
-          <div class="kicker">The Field Guide / Edition 14</div>
-          <h1>
-            Start With<br />What People<br /><span style="color: var(--purple)">Need to Do.</span>
-          </h1>
-          <p class="intro">
-            Dazzler helps your AI agent design <strong>websites, apps, reports and slides</strong>.
-            Describe the outcome. Your agent chooses the type, color and layout, then checks the work.
-          </p>
-          <div class="actions">
-            <a class="button" href="#control">Make Your First Brief ↗</a
-            ><a href="#templates">See What’s Possible</a>
-          </div>
-          <p class="hint">Automatic by default. Your brand and instructions lead.</p>
-        </div>
-        <aside class="folio" aria-label="An example of Dazzler's design decisions">
-          <div class="kicker">One Bookshop / Two Directions</div>
-          <h2>What Belongs<br />on the First Screen?</h2>
-          <div class="sample">
-            <span class="kicker">The Reading Room / Sample</span>
-            <h3>Good Stories.<br />Better Company.</h3>
-            <p>
-              <strong>On a normal day</strong>, lead with new arrivals and staff picks.
-              <strong>On reading night</strong>, lead with the author, start time and a way to reserve a seat.
+      <div class="cover" id="title">
+        <div class="wrap hero">
+          <div class="lead">
+            <div class="kicker">The Dazzler Field Guide</div>
+            <h1>What Should <br />People <em>See First?</em></h1>
+            <p class="intro">
+              Dazzler is a design skill for AI agents. Tell it what people need to do with your
+              <strong>website, app, report or slides</strong>. It chooses the layout, type and color
+              to fit.
             </p>
-            <div class="swatches" role="img" aria-label="Violet, warm white and lime palette">
-              <span></span><span></span><span></span>
+            <div class="actions">
+              <a class="button" href="#control">Make a Brief <span aria-hidden="true">↘</span></a>
+              <a href="#templates">Explore 30 Examples</a>
             </div>
           </div>
-          <div class="rule">
-            <span>Young Serif + Work Sans</span><span>Violet · Warm White · Lime</span>
-          </div>
-        </aside>
-      </div>
-      <div class="strip">
-        <div class="wrap">
-          <span><strong>30</strong> Worked Templates</span
-          ><span><strong>6</strong> Fonts in Compact Editions</span
-          ><span><strong>Light + Dark</strong> Shared Tokens</span
-          ><span><strong>Local</strong> Core Design Tools</span>
+          <figure class="folio" aria-label="Fictional bookshop website demonstration">
+            <div class="selector" role="group" aria-label="Choose the bookshop’s priority" hidden>
+              <button type="button" data-scene="shelf" aria-pressed="true" aria-controls="shelf">
+                New Arrivals
+              </button>
+              <button
+                type="button"
+                data-scene="reading"
+                aria-pressed="false"
+                aria-controls="reading"
+              >
+                Author Night
+              </button>
+            </div>
+            <div class="shop">
+              <div class="mast"><span>The Reading Room</span><span>Independent Books</span></div>
+              <div class="scene shelf" id="shelf">
+                <div class="shelf-heading">
+                  <span>Fresh on the Shelf</span><small>Staff Picks &nbsp; / &nbsp; 03</small>
+                </div>
+                <div class="books">
+                  <div class="book coast">
+                    <span>Low <br />Tide</span>
+                    <svg viewBox="0 0 150 104" aria-hidden="true">
+                      <circle fill="#ffb54e" cx="97" cy="35" r="32" />
+                      <path fill="#1846ab" d="M0 28Q48 5 90 47T170 39V104H0Z" />
+                      <path fill="#8ce6dc" d="M0 67Q38 33 88 64T160 61V104H0Z" />
+                      <path fill="#102465" d="M0 60Q25 94 70 86T150 82V104H0Z" />
+                    </svg>
+                    <small>Mira Bell</small>
+                  </div>
+                  <div class="book bloom">
+                    <svg viewBox="0 0 160 160" aria-hidden="true">
+                      <g fill="#ab1643">
+                        <ellipse cx="80" cy="80" rx="20" ry="80" />
+                        <ellipse cx="80" cy="80" rx="20" ry="80" transform="rotate(30 80 80)" />
+                        <ellipse cx="80" cy="80" rx="20" ry="80" transform="rotate(60 80 80)" />
+                        <ellipse cx="80" cy="80" rx="20" ry="80" transform="rotate(90 80 80)" />
+                        <ellipse cx="80" cy="80" rx="20" ry="80" transform="rotate(120 80 80)" />
+                        <ellipse cx="80" cy="80" rx="20" ry="80" transform="rotate(150 80 80)" />
+                      </g>
+                      <circle cx="80" cy="80" r="20" fill="#ffca35" />
+                    </svg>
+                    <span>In Bloom</span><small>June Park</small>
+                  </div>
+                  <div class="book orbit">
+                    <small>Eli North</small><span>Night <br />Radio</span>
+                    <svg viewBox="0 0 150 112" aria-hidden="true">
+                      <g
+                        fill="none"
+                        stroke="#effb90"
+                        stroke-width="2"
+                        transform="rotate(-34 80 55)"
+                      >
+                        <ellipse cx="75" cy="56" rx="94" ry="52" />
+                        <ellipse cx="75" cy="56" rx="82" ry="44" />
+                        <ellipse cx="75" cy="56" rx="70" ry="36" />
+                        <ellipse cx="75" cy="56" rx="58" ry="28" />
+                        <ellipse cx="75" cy="56" rx="46" ry="20" />
+                        <ellipse cx="75" cy="56" rx="34" ry="12" />
+                      </g>
+                      <circle cx="109" cy="34" r="11" fill="#ff9b74" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <div class="scene reading" id="reading" hidden>
+                <div>
+                  <small>Friday &nbsp; / &nbsp; 7 PM</small
+                  ><span>A Night <br />With<br />Mira Bell</span
+                  ><small>Reading &amp; conversation</small>
+                </div>
+                <svg viewBox="0 0 200 285" aria-hidden="true">
+                  <circle cx="109" cy="97" r="82" fill="#ffbd4b" />
+                  <path fill="#1540ab" d="M0 125Q45 73 121 130T220 102V285H0Z" />
+                  <path fill="#80dcd9" d="M0 162Q44 111 125 163T204 157V285H0Z" />
+                  <path fill="#132765" d="M0 190Q38 155 105 207T201 181V285H0Z" />
+                  <path fill="#fff6dc" d="M45 25Q48 53 73 55Q48 59 45 85Q42 59 16 55Q42 53 45 25" />
+                </svg>
+              </div>
+            </div>
+            <figcaption id="scene-note" aria-live="polite">
+              Three covers share the shelf so readers can compare new books.
+            </figcaption>
+            <a class="see-brief" href="#start">See the Matching Brief ↓</a>
+          </figure>
         </div>
       </div>
       <section class="chapter" id="start">
         <div class="wrap split">
           <div>
-            <div class="kicker">01 / Start With the Outcome</div>
-            <h2>One Brief.<br />Room for Judgment.</h2>
+            <div class="kicker">01 / How It Works</div>
+            <h2>One Bookshop. <br />Two Different Jobs.</h2>
             <p>
-              Name the audience and what matters most. Add any constraints you want to keep. Dazzler chooses the level of effort automatically.
+              A new book and a Friday reading compete for the same space. The shop keeps its
+              identity. The reason to visit changes.
             </p>
-            <pre id="first-prompt">
-Use $dazzler-frontend to build a welcoming website for an independent bookshop. Help visitors find new arrivals and upcoming events.</pre>
+            <div class="example-brief">
+              <pre id="first-prompt">
+Use $dazzler-frontend to design a bookshop homepage. Help readers compare three staff picks and find a new book.</pre>
+              <button type="button" id="copy-example" hidden>Copy This Brief</button>
+            </div>
             <p class="hint">
-              Use your host’s invocation after installation. Claude Code plugins use
-              /dazzler:dazzler-frontend.
+              After you <a href="#installation">install Dazzler</a>, paste the brief into your
+              agent.
             </p>
           </div>
           <ol class="steps" id="automatic">
             <li>
-              <h3>Keep What Works</h3>
-              <p>For a small edit, preserve approved choices. If the language changes, review font coverage and wrapping while keeping the palette.</p>
+              <h3>Start With the Reader</h3>
+              <p>
+                For browsing, show several titles together. For an event, give the author and time
+                the most space and put reservations within reach.
+              </p>
             </li>
             <li>
-              <h3>Compare Different Structures</h3>
-              <p>For a new design, compare two ways to organize the same content. Changing only the colors leaves the structure unchanged.</p>
+              <h3>Keep the Brand Intact</h3>
+              <p>
+                Dazzler works with your existing fonts, colors and components. For new work, it can
+                compare layouts and try different type and color treatments.
+              </p>
             </li>
             <li>
-              <h3>Choose What Deserves Attention</h3>
-              <p>Give a dispatcher immediate access to urgent work. Give a gallery visitor room to see the artwork. Use images, charts and text where each helps most.</p>
-            </li>
-            <li>
-              <h3>Check the Result</h3>
-              <p>Test the main task on the rendered design. A browser report can pinpoint problems on screenshots. Without a renderer, the agent checks source and identifies what still needs inspection.</p>
+              <h3>Check the Finished Page</h3>
+              <p>
+                With a browser, the agent can inspect mobile and desktop layouts, check which fonts
+                loaded and test the main action. It flags what it couldn’t verify.
+              </p>
             </li>
           </ol>
         </div>
@@ -109,10 +180,11 @@ Use $dazzler-frontend to build a welcoming website for an independent bookshop. 
           <div class="section-head">
             <div>
               <div class="kicker">02 / Your First Brief</div>
-              <h2>One Sentence Can Start It.</h2>
+              <h2>Write Your Brief</h2>
             </div>
             <p>
-              Build a prompt to use with your agent. Your text stays in this browser.
+              Name the format, the audience and what they need to do. Your text stays in this
+              browser until you share it.
             </p>
           </div>
           <div class="builder">
@@ -122,6 +194,7 @@ Use $dazzler-frontend to build a welcoming website for an independent bookshop. 
                 <option value="website">Website or Landing Page</option>
                 <option value="dashboard">Dashboard or Data Story</option>
                 <option value="document">Document or Report</option>
+                <option value="slides">Slide Deck</option>
                 <option value="refine">Refine an Existing Interface</option></select
               ><label for="brief">Who Is It for, and What Should It Do?</label
               ><textarea
@@ -130,15 +203,16 @@ Use $dazzler-frontend to build a welcoming website for an independent bookshop. 
                 placeholder="A local bookshop. Help visitors discover new arrivals and upcoming events."
               ></textarea>
               <p class="hint">
-                Optional: include an existing brand, audience, supplied data or a required format.
-                Leave aesthetic choices to Dazzler.
+                Add any brand, data or format requirements. Leave the other design decisions to
+                Dazzler.
               </p>
             </div>
             <div class="prompt">
-              <div class="kicker">Ready for Your Agent</div>
+              <div class="kicker" id="prompt-label">Prompt for Codex</div>
               <pre id="built-prompt">
 Use $dazzler-frontend to design and build a website for my project.</pre>
-              <button id="copy-prompt" type="button">Copy Prompt</button>
+              <button hidden id="copy-prompt" type="button">Copy Prompt</button>
+              <a href="#installation" id="prompt-setup">Change Agent or Install ↓</a>
             </div>
           </div>
           <noscript
@@ -152,14 +226,16 @@ Use $dazzler-frontend to design and build a website for my project.</pre>
           <div class="section-head">
             <div>
               <div class="kicker">03 / The Design Toolkit</div>
-              <h2>One Visual Language.<br />Many Ways to Use It.</h2>
+              <h2>Inside the Design Toolkit</h2>
             </div>
             <p>
-              Shape a page, explain a dataset or bring a report to life. Keep the purpose clear and the visual language connected.
+              Explore the decisions behind a finished page, from the width of a line to the scale of
+              a chart.
             </p>
           </div>
           <div class="capabilities">
             <article id="type">
+              <div class="specimen" aria-hidden="true"><b>A</b><i>a</i><b>g</b></div>
               <h3>Typography With Character</h3>
               <p>
                 Readable measures, fluid scales and genuine italics. Match fonts to actual text
@@ -168,6 +244,13 @@ Use $dazzler-frontend to design and build a website for my project.</pre>
               <a href="typography/">Explore the Type Specimen →</a>
             </article>
             <article id="persistent-systems">
+              <div class="specimen" aria-hidden="true">
+                <svg viewBox="0 0 116 54">
+                  <circle cx="27" cy="27" r="25" fill="#412283" />
+                  <circle cx="58" cy="27" r="25" fill="#ff99c8" />
+                  <circle cx="89" cy="27" r="25" fill="#dcfa64" />
+                </svg>
+              </div>
               <h3>Color That Has a Job</h3>
               <p>
                 Use measured foreground/background pairs, purposeful accents and light/dark roles.
@@ -176,21 +259,41 @@ Use $dazzler-frontend to design and build a website for my project.</pre>
               <a href="typography/">See a Shared Design System →</a>
             </article>
             <article id="composition">
+              <div class="specimen" aria-hidden="true">
+                <svg viewBox="0 0 116 54">
+                  <path fill="#19746b" d="M2 4h44v46H2zM51 4h61v16H51z" />
+                  <path fill="#78cebe" d="M51 25h27v25H51zM83 25h29v25H83z" />
+                </svg>
+              </div>
               <h3>Layout From Content</h3>
               <p>
-                A focused form, editorial story or dense workspace: structure follows the task.
-                Refine with “bolder,” “quieter,” “typeset” or “polish.”
+                Give a form a clear sequence, an essay a reading rhythm or a busy workspace a
+                compact layout.
               </p>
               <a href="composition/">Explore Composition →</a>
             </article>
             <article id="visualizations">
+              <div class="specimen" aria-hidden="true">
+                <svg viewBox="0 0 116 54">
+                  <path fill="#4824aa" d="M4 33h19v17H4zM29 15h19v35H29zM54 25h19v25H54z" />
+                  <path fill="#e95582" d="M79 3h19v47H79z" />
+                </svg>
+              </div>
               <h3>Data With a Point</h3>
               <p>
-                Build charts, maps, networks and small metrics that retain units, sources and missing values.
+                Build charts, maps, networks and small metrics that retain units, sources and
+                missing values.
               </p>
               <a href="visualizations/">Explore Data Examples →</a>
             </article>
             <article id="illustrations">
+              <div class="specimen" aria-hidden="true">
+                <svg viewBox="0 0 116 54">
+                  <path d="M2 48Q22 0 53 27T111 7" stroke="#4824aa" fill="none" stroke-width="4" />
+                  <circle cx="39" cy="19" r="11" fill="#ff99c8" stroke="#4824aa" stroke-width="3" />
+                  <circle cx="92" cy="30" r="9" fill="#dae87b" stroke="#4824aa" stroke-width="3" />
+                </svg>
+              </div>
               <h3>Illustrations You Can Use</h3>
               <p>
                 Turn a diagram or floor plan into named, keyboard-accessible regions with useful
@@ -199,6 +302,15 @@ Use $dazzler-frontend to design and build a website for my project.</pre>
               <a href="illustrations/">Try Interactive Illustrations →</a>
             </article>
             <article id="handoff">
+              <div class="specimen" aria-hidden="true">
+                <svg viewBox="0 0 116 54">
+                  <g stroke="#19746b" fill="none" stroke-width="3">
+                    <rect x="3" y="4" width="74" height="46" rx="4" />
+                    <rect x="86" y="12" width="23" height="38" rx="4" />
+                  </g>
+                  <path fill="#79cfbe" d="M9 10h62v13H9zM90 16h15v12H90z" />
+                </svg>
+              </div>
               <h3>A System That Travels</h3>
               <p>
                 Share web tokens, editable design records and native SwiftUI, Compose or Flutter
@@ -214,11 +326,11 @@ Use $dazzler-frontend to design and build a website for my project.</pre>
           <div class="section-head">
             <div>
               <div class="kicker">04 / The Working Collection</div>
-              <h2>Thirty Examples.<br />Find Your Starting Point.</h2>
+              <h2>Explore 30 Examples</h2>
             </div>
             <p>
-              Explore issue-led memos, decision-led briefs and offer-led proposals in Word and HTML. Open a rendered example, then ask
-              Dazzler to adapt the structure to your own facts.
+              Open a Word preview, read an HTML document or try an interface. These examples come
+              from an earlier edition.
             </p>
           </div>
           <div class="filters" aria-label="Filter examples">
@@ -235,6 +347,7 @@ Use $dazzler-frontend to design and build a website for my project.</pre>
             />
           </div>
           <p id="results" class="gallery-note" role="status">30 of 30 examples shown</p>
+          <button type="button" id="reset" hidden>Clear Filters</button>
           <div class="showcase-grid">
             <article data-format="docx">
               <a href="templates/docx/preview-professional.html"
@@ -538,8 +651,7 @@ Use $dazzler-frontend to design and build a website for my project.</pre>
             </article>
           </div>
           <p class="gallery-note">
-            All example organizations and data are fictional. Word snapshots are rendered document
-            pages; interface actions are local demonstrations.
+            The examples use fictional data. Interface actions stay local.
             <a href="templates/">Open the full collection →</a>
           </p>
         </div>
@@ -548,13 +660,13 @@ Use $dazzler-frontend to design and build a website for my project.</pre>
         <div class="wrap split">
           <div>
             <div class="kicker">05 / The Finishing Pass</div>
-            <h2>Beautiful Is the Start.<br />Useful Is the Test.</h2>
+            <h2>Review the Result</h2>
             <p>
               Ask for a critique before a redesign, or request a focused refinement. Dazzler
               preserves the project’s purpose while checking what actually renders.
             </p>
             <pre id="fix-prompt">
-Use $dazzler-frontend to harden this screen. Keep its visual direction; inspect narrow layouts, long labels, focus states and empty states.</pre>
+Use $dazzler-frontend to review this screen without editing it. Check narrow layouts, long labels, keyboard focus and empty states.</pre>
           </div>
           <div>
             <details open>
@@ -562,7 +674,8 @@ Use $dazzler-frontend to harden this screen. Keep its visual direction; inspect 
               <p>
                 Wide and narrow layouts, loaded fonts, meaningful contrast, accessible names,
                 keyboard focus and primary interactions. Final headings get a Title Case audit,
-                including output authored through other tools. Documents need page-by-page print review.
+                including output authored through other tools. Documents need page-by-page print
+                review.
               </p>
             </details>
             <details>
@@ -576,18 +689,18 @@ Use $dazzler-frontend to harden this screen. Keep its visual direction; inspect 
             <details>
               <summary>How Much Control Do I Have?</summary>
               <p>
-                Keep a logo or font, compare design directions, or request a focused refinement. Use adapt for responsive work, optimize for measured performance, and extract for reusable components. Audit and critique provide recommendations without editing your work.
+                Keep a logo or font, compare design directions, or request a focused refinement. Use
+                adapt for responsive work, optimize for measured performance, and extract for
+                reusable components. Audit and critique provide recommendations without editing your
+                work.
               </p>
             </details>
             <details>
               <summary>Will My Documents Look Designed?</summary>
               <p>
-                Dazzler chooses purposeful color panels, editorial layouts, selective bold,
-                color and italics, useful callouts and supplied quotations to fit your brief.
-                The body gets the same care as the cover. Professional can be restrained without
-                being generic; ask for plain formatting when that is what you need.
-                Copy gets an editorial pass too: clearer wording and supported specifics, while
-                preserving voice and useful emphasis. Good design takes priority over rigid writing rules.
+                Dazzler can use callouts, contrasting type and color to draw attention to a key
+                finding. It adapts page breaks, chart labels and captions for print. Ask for plain
+                formatting when you need it.
               </p>
             </details>
             <details id="independence">
@@ -606,13 +719,16 @@ Use $dazzler-frontend to harden this screen. Keep its visual direction; inspect 
         <div class="wrap split">
           <div>
             <div class="kicker">06 / Install Once</div>
-            <h2>Bring Dazzler<br />to Your Agent.</h2>
+            <h2>Install Dazzler</h2>
             <p>
-              Choose your agent for setup. Then bring a brief, existing work or a goal, and ask Dazzler to create or refine it.
+              Choose an agent to update the installation steps and sample prompts. The
+              <code>npx</code> installer requires Node.js 22.20 or later.
             </p>
             <p>
-              The repository includes the new direction and review tools in source 0.32.7. Downloadable packages, the Claude marketplace and the pinned Gemini command use 0.32.6. The gallery shows earlier examples.
+              The repository includes preview tools in 0.32.8. Published downloads, the Claude
+              marketplace and the pinned Gemini command use 0.32.6.
             </p>
+            <a href="#control">Return to Your Brief ↑</a>
           </div>
           <div>
             <label for="host">Your Agent</label
@@ -626,9 +742,11 @@ Use $dazzler-frontend to harden this screen. Keep its visual direction; inspect 
               <option value="portable">Other Chat Hosts</option>
             </select>
             <pre id="install-command">npx skills add jongos/Dazzler --skill dazzler-frontend</pre>
+            <button type="button" id="copy-command" hidden>Copy Command</button>
             <p id="host-note">Choose Codex in the installer. Then ask it to use Dazzler.</p>
             <p class="hint">
-              Third-party installers may collect installation telemetry. Use their privacy controls to opt out.
+              Third-party installers may collect installation telemetry. Use their privacy controls
+              to opt out.
             </p>
             <a href="#notes">Downloads and Detailed Setup ↓</a>
           </div>
@@ -649,39 +767,59 @@ Use $dazzler-frontend to harden this screen. Keep its visual direction; inspect 
         <a href="https://github.com/jongos/Dazzler">Source and Issues</a>
       </p>
       <p>
-        Jon Gosier created Dazzler and named it after one of his favorite X-Men characters.
-        Dazzler is independent of Marvel. Send feedback, feature requests and ideas to
+        Jon Gosier created Dazzler and named it after one of his favorite X-Men characters. Dazzler
+        is independent of Marvel. Send feedback, feature requests and ideas to
         <a href="mailto:jon@filmhedge.com">jon@filmhedge.com</a>.
       </p>
       <section id="related-projects" aria-labelledby="companions">
         <h3 id="companions">What Shaped Dazzler</h3>
         <ul class="influences">
           <li>
-            <strong><a href="https://github.com/davila7/claude-code-templates/tree/main/cli-tool/components/skills/creative-design/frontend-design">Frontend Design</a></strong> by davila7
-            shaped how Dazzler uses type, color and composition to give each project a distinct identity.
+            <strong
+              ><a
+                href="https://github.com/davila7/claude-code-templates/tree/main/cli-tool/components/skills/creative-design/frontend-design"
+                >Frontend Design</a
+              ></strong
+            >
+            by davila7 shaped how Dazzler uses type, color and composition to give each project a
+            distinct identity.
           </li>
           <li>
-            <strong><a href="https://github.com/samber/cc-skills/tree/f866b800353719270a9ea101a41c5e2a2618d460/skills/frontend-design-deslop">Frontend Design Deslop</a></strong> by Samuel Berthe
-            informed how Dazzler starts with the user’s task and questions generic layouts.
+            <strong
+              ><a
+                href="https://github.com/samber/cc-skills/tree/f866b800353719270a9ea101a41c5e2a2618d460/skills/frontend-design-deslop"
+                >Frontend Design Deslop</a
+              ></strong
+            >
+            by Samuel Berthe informed how Dazzler starts with the user’s task and questions generic
+            layouts.
           </li>
           <li>
-            <strong><a href="https://github.com/pbakaus/impeccable">Impeccable</a></strong> by Paul Bakaus
-            inspired Dazzler’s approach to showing design problems in context and checking repairs.
+            <strong><a href="https://github.com/pbakaus/impeccable">Impeccable</a></strong> by Paul
+            Bakaus inspired Dazzler’s approach to showing design problems in context and checking
+            repairs.
           </li>
           <li>
-            <strong><a href="https://github.com/jongos/style-science">Style Science</a></strong> by Jon Gosier
-            contributed design recipes and tools for checking measurable requirements.
+            <strong><a href="https://github.com/jongos/style-science">Style Science</a></strong> by
+            Jon Gosier contributed design recipes and tools for checking measurable requirements.
           </li>
         </ul>
       </section>
       <p>
-        Dazzler’s original work uses <a href="https://github.com/jongos/Dazzler/blob/main/LICENSE">Apache 2.0</a>.
-        See the <a href="https://github.com/jongos/Dazzler/blob/main/skills/dazzler-frontend/PROVENANCE.md">adaptation history</a>
-        and <a href="https://github.com/jongos/Dazzler/blob/main/THIRD_PARTY_NOTICES.md">third-party notices</a>
+        Dazzler’s original work uses
+        <a href="https://github.com/jongos/Dazzler/blob/main/LICENSE">Apache 2.0</a>. See the
+        <a href="https://github.com/jongos/Dazzler/blob/main/skills/dazzler-frontend/PROVENANCE.md"
+          >adaptation history</a
+        >
+        and
+        <a href="https://github.com/jongos/Dazzler/blob/main/THIRD_PARTY_NOTICES.md"
+          >third-party notices</a
+        >
         for the full credits and licenses.
       </p>
       <div class="foot">
-        <span>Dazzler / The Field Guide / Source v0.32.7</span><a href="#title">Back to the Beginning ↑</a>
+        <span>Dazzler / The Field Guide / Source v0.32.8</span
+        ><a href="#title">Back to the Beginning ↑</a>
       </div>
     </footer>
     <div id="notice" role="status" aria-live="polite"></div>

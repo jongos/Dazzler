@@ -2,53 +2,50 @@
 
 # Dazzler
 
-**Tell your agent what someone needs to do. Dazzler designs around that task.**
+**What should someone see first?** A dispatcher needs the overdue repair. A board member needs the decision. A reader might be looking for a book or a seat at tonight’s reading.
 
-Dazzler is a design skill for websites, apps, reports and slides. It helps your agent choose typography, color, layout and imagery while keeping your facts, brand and existing components intact.
+Dazzler is a design skill for AI agents. Give it the task, your content and any rules it needs to keep. It helps your agent design a website, app, document or slide deck and check the result in the format people will use.
 
-> Use $dazzler-frontend to build a website for our bookshop. Help readers find new arrivals and reserve a seat at an author reading.
+[Try the interactive field guide](https://jongos.github.io/Dazzler/) · [Browse 30 examples](https://jongos.github.io/Dazzler/#templates) · [Choose your agent](platforms/README.md)
 
-If the shop sells books online, a browsable shelf with staff picks might lead. If tonight’s reading is almost full, the event, time and reservation button deserve the first screen. The same brand can support either layout.
+## Install Dazzler
 
-## How Dazzler Works
-
-| Your request | What your agent does |
-| --- | --- |
-| “Make this form easier to scan.” | Keeps the approved design, adjusts grouping and checks the affected states. |
-| “Give our exhibition a visual identity.” | Develops two different ways to tell the story, considers artwork and compares previews when rendering is available. |
-| “Help dispatchers see overdue repairs.” | Prioritizes the working list, tests the main action and checks narrow screens and error recovery. |
-| “Prepare this report for the board.” | Leads with the decision, keeps evidence close and checks page breaks and editability where supported. |
-
-Dazzler chooses how much work to do automatically. You can lock a layout, request a different direction or ask for a read-only critique. Review findings explain what happened, what to change and why. When rendering is unavailable, the agent reports what remains unverified.
-
-## Choose Your Version
-
-**Current source · 0.32.7** includes task-based routing, selective reuse of approved decisions, structural comparison and rendered checks. For new standalone HTML, Dazzler can preview alternative type and color treatments without overwriting the original. The repository installer below follows the current branch.
-
-**[Published downloads · 0.32.6](https://github.com/jongos/Dazzler/releases/tag/v0.32.6)** include annotated browser reviews. The Claude marketplace and pinned Gemini command use this release. The gallery contains 30 illustrative examples from an earlier version.
-
-## Start With the Outcome
+With Node.js 22.20 or later, run the installer and choose your agent.
 
 ```sh
 npx skills add jongos/Dazzler --skill dazzler-frontend
 ```
 
-Use a compatible agent and Node 22.20+ for this installer. See the [platform guides](platforms/README.md) for other supported installation and invocation options.
+In Codex, try this on an existing project.
 
 ```text
-Use $dazzler-frontend to refine this dashboard. Make the urgent work easy
-to find while keeping our brand, content and existing components.
+Use $dazzler-frontend to improve our dispatch screen. At shift change,
+dispatchers need to spot overdue repairs and reassign them quickly.
+Keep our table component, brand colors and technicians’ full names.
 ```
 
-For explicit control, add “keep the current layout,” “use our existing fonts,” or “show me two directions.”
+That last line changes the design. If a name won’t fit on a phone, the agent can put the technician on a second line. If reassignment fails, the dispatcher should still see who owns the repair and how to retry.
 
-[Explore the field guide](https://jongos.github.io/Dazzler/) · [Browse fictional worked examples](https://jongos.github.io/Dazzler/templates/) · [Installation and rollback](maintenance/ONBOARDING.md)
+**Working from source?** This checkout contains **0.32.8**. The installer follows the default branch. The [published downloads](https://github.com/jongos/Dazzler/releases/tag/v0.32.6), Claude marketplace and pinned Gemini command use **0.32.6**. See [installation and rollback](maintenance/ONBOARDING.md).
 
-## Further Reading
+## See What Changes With the Task
 
-[Principles of Design (Word)](Principles%20of%20Design.docx) · [Roadmap](maintenance/ROADMAP.md) · [Creative range study](maintenance/CREATIVE-RANGE.md) · [Project reference](REFERENCE.md)
+| Decide whether to launch | Explain a repair campaign | Take a coffee order |
+| --- | --- | --- |
+| [![Harbor Exchange decision memo](docs/templates/previews/docx-professional.jpg)](https://jongos.github.io/Dazzler/templates/docx/preview-professional.html) | [![Second Life repair campaign](docs/templates/previews/html-marketing.jpg)](https://jongos.github.io/Dazzler/templates/html/marketing.html) | [![At the Coffee Counter ordering interface](docs/templates/previews/restaurant-cafe.jpg)](https://jongos.github.io/Dazzler/templates/ui/restaurant-cafe/index.html) |
+| [Preview the Word document](https://jongos.github.io/Dazzler/templates/docx/preview-professional.html) | [Read the web page](https://jongos.github.io/Dazzler/templates/html/marketing.html) | [Try the interface](https://jongos.github.io/Dazzler/templates/ui/restaurant-cafe/index.html) |
 
-Created by [Jon Gosier](mailto:jon@filmhedge.com). Feedback, feature requests and ideas are welcome.
+The gallery uses fictional content from an earlier edition. In the [bookshop demo](https://jongos.github.io/Dazzler/#title), switch between new arrivals and author night to see how a different goal changes the same homepage.
+
+## Give Your Agent as Much Direction as You Want
+
+- **Start fresh.** Describe the audience and the action that matters. Dazzler considers different ways to do the job before it chooses the layout, type, color and imagery. The current source can preview alternative type and color treatments for new standalone HTML without overwriting the original.
+- **Improve existing work.** Name what needs fixing and what must stay. For a crowded form, that might mean regrouping fields while keeping the approved components and wording.
+- **Get a second opinion.** Ask for a review without edits. With a browser, the agent can check narrow screens, long labels, keyboard focus and error states. For a report, ask it to inspect page breaks and chart labels in the exported file. It should tell you which checks it couldn’t run.
+
+[Build a prompt](https://jongos.github.io/Dazzler/#control) · [Principles of Design (Word)](Principles%20of%20Design.docx) · [Roadmap](maintenance/ROADMAP.md) · [Creative range study](maintenance/CREATIVE-RANGE.md) · [Project reference](REFERENCE.md)
+
+Send feedback, feature requests and ideas to Dazzler’s creator, [Jon Gosier](mailto:jon@filmhedge.com).
 
 ## What Shaped Dazzler
 

@@ -19,12 +19,12 @@ For the basic `project.py` exporter, set `paletteMode` in content or the design 
 ## Select a Direction Without Burdening the User
 
 1. Establish purpose, audience, content hierarchy, available assets, document length and editing/printing constraints from the request. Identify what must remain fixed. Do not invent images, quotations or data to support an aesthetic.
-2. Consider three genuinely different structural directions internally. Change the opener, content organization and type relationship—not only color. A reference may inform a relationship while the resulting composition is original. Honor the user's requested look; do not force variation within an established brand.
-3. Select the direction that best serves the reader. Give it a short rationale connecting its organizing idea to visible decisions. Fonts, colors, shapes, charts and page furniture should reinforce that idea. Use a few strong moves; intensity can vary between opening, reading and evidence pages.
+2. Use [medium guidance](medium-direction.md#documents-and-print) to compare how readers accomplish the same task. Shortlist three distinct reading paths where allowed. Preserve approved order, identity and conventional requirements.
+3. Select the direction that best serves the reader. Check privately that the organizing idea survives beyond the cover. Fonts, colors, shapes, charts and page furniture should reinforce that idea. Use a few strong moves; intensity can vary between opening, reading and evidence pages.
 4. Implement an actual opener and a representative dense interior page early. Judge those renders together. If the interior collapses into a default heading/paragraph/table stack, develop its grid, typography, visual hierarchy and sectional rhythm before extending the document.
 5. Continue the system across the document. Vary page roles while preserving relationships. A cover, contents page, narrative spread, comparison, reference table and action page need not share one layout. Retain enough consistency for navigation.
 
-The optional offline helper supplies contrasting starting decisions:
+Use the optional offline helper after establishing the reading path. Keep only compatible treatments. Never pass private theses or rankings to it.
 
 ```shell
 node scripts/document-directions.mjs request.json

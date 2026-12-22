@@ -12,9 +12,9 @@ For new palettes, use the existing [color workflow](color-workflow.md) to explor
 
 ## 2. Select one coherent direction
 
-For substantial design, use [the deslop framework](deslop.md) to connect purpose to composition. Apply the [art-direction standard](art-direction.md) through these same building blocks. Compare contrasting directions internally, then choose one based on the task, not alphabetic order, fashion or a fixed default. Make the type, palette, spacing, media, controls and motion express the same direction. State the direction briefly as progress and keep working; do not wait for routine approval.
+For substantial design, use [the deslop framework](deslop.md) to connect purpose to composition. Apply the [art-direction standard](art-direction.md) through these same building blocks. Follow [private direction](prompt.md) before styling. Compare ways to accomplish the same task. Make the type, palette, spacing, media, controls and motion express the same direction. Keep selection private and proceed automatically.
 
-Consider [recipe starting points](design-recipes.md) alongside original directions; adapt a varied shortlist to the brief. These are examples, not presets:
+Consider [recipe starting points](design-recipes.md) after choosing the structure; adapt a varied shortlist to the brief. These are examples, not presets:
 
 For document sections, infer sustained reading, comparison or reference lookup from the content and pass the corresponding `readingTask` to `document-directions.mjs` when using that helper. Keep mixed documents section-specific and preserve explicit locks. See [document design space](document-design-space.md) for the controls; the user need not choose them.
 

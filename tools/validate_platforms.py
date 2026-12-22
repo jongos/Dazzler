@@ -138,7 +138,10 @@ def validate(folder):
             if archive.name == "dazzler-claude-plugin.zip":
                 guides.append("dazzler/README.md")
             for guide in guides:
-                versions = re.findall(r"--version (\S+)", z.read(guide).decode("utf-8"))
+                versions = re.findall(
+                    r"(?:--version |--ref v|/releases/(?:download|tag)/v|/tree/v)([\w.-]+)",
+                    z.read(guide).decode("utf-8"),
+                )
                 if any(v != profile["version"] for v in versions):
                     raise ValueError(
                         f"Installer version mismatch in {archive.name}: {guide}"

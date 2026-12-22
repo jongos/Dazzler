@@ -197,7 +197,7 @@ export function directions(input) {
     candidates,
     requested: count,
     selection:
-      "The agent selects and develops the strongest content fit after rendering; order is not rank.",
+      "Choose the reading path first. Compare treatments on the same opening and difficult interior. Reject any that obscure the selected relationship. Order is not rank.",
     limits:
       "These are combinable starting decisions, not a finite template catalog, trained distribution, perceptual diversity score or proof of quality. Invent further structures when the brief benefits. Parameters require contrast and layout verification.",
     ...(candidates.length < count

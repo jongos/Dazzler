@@ -2,7 +2,7 @@
 
 Make a short brief enough to produce distinctive, useful, editable work. Preserve brand, facts and task completion. Keep extra controls optional.
 
-## Current source · 0.32.7
+## Current source · 0.32.8
 
 - **A — Efficient execution.** Route effort by task, load guidance selectively and reuse approved decisions where inputs match. Measure real elapsed time and token use separately from reference bytes. Implicit triggering still needs host evidence.
 - **B — Creative direction.** Compare different structures, detect repeated layouts, weigh task-specific priorities, direct assets and refine using reported preview evidence. The planner cannot establish visual preference.
@@ -119,8 +119,20 @@ An eight-brief [comparison and replay](CREATIVE-RANGE.md) found strong convergen
 
 Next run a fresh, matched ordinary-invocation study with the automatic trial enabled. Verify carry-through to final files, correct behavior, runtime costs, coverage and blinded visual preference separately. Include long text, tightly constrained brands and editable native formats before extending the result beyond HTML.
 
+## E.12 · Conceptual divergence
+
+Explore distinct ways to accomplish the same task before styling substantial new work. Keep the brief, required outcomes and safeguards fixed. The skill adapts exploration depth to the medium, checks how the closest alternatives differ and develops three directions in private. Existing work follows the approved baseline. The in-process helper compares supplied descriptions and coverage claims. Rendered usability and preference still need independent evidence.
+
+### E.12 · Beyond interfaces
+
+Documents compare reading paths, presentations compare argument and pacing, charts compare how readers inspect the same values, and illustrations compare how viewers trace relationships. Preserve source qualifications, required order and delivery constraints across formats. Other artifacts use the same task-first process. Evidence coverage in the planner does not replace checking the finished file.
+
 ## Later
 
+- **E.13 — Design memory.** Separate approved continuity from bounded, project-local exploration history. Keep prompts and deliberations private.
+- **E.14 — Structural verification.** Compare neutralized renders, check function preservation and detect convergence after repairs.
+- **E.15 — Independent quality evaluation.** Evaluate task success and usability separately from originality. Keep companion skills optional.
+- **E.16 — Comparative validation.** Compare ordinary invocations on fresh matched briefs against native and earlier Dazzler versions. Measure variation, preference, task outcomes and cost separately.
 - **F — Refresh public examples.** After evidence review, regenerate the gallery and thumbnails with explicit approval, update demonstrations, verify installations and prepare a release.
 
 ## Evidence

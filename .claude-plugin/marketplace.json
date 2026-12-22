@@ -11,8 +11,8 @@
       "description": "Automatic typography, color, interfaces, charts and document design",
       "source": {
         "source": "archive",
-        "url": "https://github.com/jongos/Dazzler/releases/download/v0.32.6/dazzler-claude-plugin.zip",
-        "sha256": "2383e2283c76f021d58e1123409e29503bed1f82c974927d53e46a66d9c4fd9f"
+        "url": "https://github.com/jongos/Dazzler/releases/download/v0.32.8/dazzler-claude-plugin.zip",
+        "sha256": "3d2542e4c615129dc7add56f7afef1c938147ed1f5aaf070edfac6c9452fd57b"
       }
     }
   ]

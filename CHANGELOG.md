@@ -1,6 +1,36 @@
 # Developer change notes
 
-## Unreleased — Public acknowledgments · 2026-12-22
+## 2026-12-22 — 0.32.8: Conceptual divergence
+
+**Changed** Substantial new work compares ways to accomplish the task before choosing a visual treatment. Documents explore reading paths, decks explore how the argument unfolds, and charts and illustrations explore how viewers follow relationships. Existing projects and small edits retain their scope.
+
+**Added** Automatic guidance and a private in-process selector compare task coverage and structure before developing three directions. The selector can group the same evidence differently across formats while preserving qualifications and respecting locked order. It flags shuffling intact groups without changing their organizing principle.
+
+**Why** Reordering blocks or applying different styling can leave the reader doing exactly the same work. Give stronger task fit priority over novelty.
+
+**Validation** All 200 Node tests passed with Chrome. Python passed 116 tests and skipped one Windows symlink check. Verified all ten temporary archives, runtime integrity, links and 554 preserved gallery files. Reviewed synthetic HTML, DOCX and PPTX print renders for coverage and page count. Native exports retained the facts but were visually sparse. Visual preference remains unmeasured.
+
+## 2026-12-22 — Release packaging for 0.32.8
+
+**Changed** Match download links, source tags and installer arguments to the version inside each archive. Keep the marketplace digest tied to the exact Claude plugin build.
+
+**Added** Archive checks cover versioned links and commands. The Windows offline kit includes release metadata, gallery preservation evidence, linked documentation and three test fixtures.
+
+**Why** An install guide could otherwise send someone back to an older release, and an offline restore could lack the inputs needed to run tests.
+
+**Validation** Checked the packaged guides, installer behavior, marketplace hash and offline restore against the release candidate.
+
+## Interactive field guide and README · 2026-12-22
+
+**Changed** The field guide shows how one bookshop can lead with new arrivals or an author event. The README puts installation, a dispatch example and three linked previews near the top.
+
+**Added** Switching the storefront changes its sample brief. Agent selection updates prompts and setup instructions. Visitors can copy commands, build slide briefs and clear gallery filters.
+
+**Why** Readers can see how a task changes the layout and take a matching brief into their agent.
+
+**Validation** Checked the storefront switch, keyboard controls, clipboard fallback, all 30 images, mobile reflow, enlarged text, automated accessibility and the four-page print layout. Verified local links and the preserved gallery.
+
+## Public acknowledgments · 2026-12-22
 
 **Changed** The README and field guide now acknowledge the same four projects alphabetically, with a short description of each contribution.
 
@@ -10,7 +40,7 @@
 
 **Validation** Compared both lists and checked the field guide at mobile and desktop widths. Verified local links, release metadata and gallery preservation.
 
-## Unreleased — Design workflow and public credits · 2026-12-22
+## Design workflow and public credits · 2026-12-22
 
 **Changed** The README and field guide rank four influences by their role in the core design process. Detailed adaptation records, author credits and license files stay intact. Restored the invocation example used to generate the standalone and plugin commands for Claude.
 
@@ -20,7 +50,7 @@
 
 **Validation** The Chrome-enabled suite passed 190 JavaScript tests. Python passed 113 tests with four skips. Runtime integrity, font, release metadata and local link checks passed. All 554 protected files matched the gallery inventory. The creative range study distinguishes ordinary runs from separate typography trials.
 
-## Unreleased — E.11 · 2026-12-22
+## E.11 · 2026-12-22
 
 **Changed** New directions start from the actual task before consulting examples. Verify structure, visible color and rendered type separately. Recheck source hashes after rendering and keep failed previews out of delivery.
 
@@ -30,7 +60,7 @@
 
 **Validation** Eight synthetic briefs across four conditions and a separate eight-pair replay. See [the evidence and limits](maintenance/CREATIVE-RANGE.md). Templates and thumbnails unchanged.
 
-## Unreleased — E.10 · 2026-12-22
+## E.10 · 2026-12-22
 
 **Changed** New UI work separates reading effort from spacing. Compare information structure before polishing. Recheck the task after removing editable repetition.
 
@@ -40,7 +70,7 @@
 
 **Validation** Six synthetic tasks across three conditions, two recovery runs, browser regressions and an earlier headline replay. See the roadmap for results and limits. Public gallery unchanged.
 
-## Unreleased — E.9 · 2026-12-22
+## E.9 · 2026-12-22
 
 **Changed** Keep design decisions and verification local by default. Separate required facts and interactions from creative choices. Check the first task, visual hierarchy and content relationships after repairs.
 
@@ -48,7 +78,7 @@
 
 **Why** A narrower title or a smaller canvas can hide a failed composition. Verify readability and preserve the idea without making users manage the process.
 
-## Unreleased — E.8 · 2026-12-21
+## E.8 · 2026-12-21
 
 **Changed** Standalone review directs agents to measured repair options for unlocked display type and mobile slides.
 
@@ -58,7 +88,7 @@
 
 **Validation** Replayed the printmaking page at six widths, ran 30 matched four-way briefs and separately replayed flagged examples. Tested 175 JavaScript cases and 110 Python cases with four skips. See the roadmap for remaining limitations.
 
-## Unreleased — E.7 · 2026-12-21
+## E.7 · 2026-12-21
 
 **Changed** Every invocation starts with fresh private direction. Continuing work reconstructs the current revision and isolates the requested change.
 
@@ -68,7 +98,7 @@
 
 **Validation** Checked three-way selection across five media, locked axes, constraints, continuity and serialization. Two ordinary invocations exercised the private guidance. Hidden ideation cannot be audited from public output.
 
-## Unreleased — E.6 · 2026-12-21
+## E.6 · 2026-12-21
 
 **Changed** Paired review shares a browser with isolated contexts and concurrent widths. Compact direction now includes the concept, treatment and asset guidance.
 
@@ -78,27 +108,27 @@
 
 **Validation** Four matched briefs, two follow-ups, fixed-pair timing, mobile slide replay and regression tests. See the roadmap for limitations.
 
-## Unreleased — Ordinary Skill Review
+## Ordinary Skill Review
 
 One command screens standalone HTML, compares alternate openings and optionally saves the measured views. First-screen text and later slide checks flag likely legibility problems. Review the images before dismissing a warning. The checks cannot certify readability or visual quality.
 
-## Unreleased — Paired Design Review
+## Paired Design Review
 
 Quick start exposes contrasting openings and repetition guidance. The verify command renders standalone previews and holds potential structural repeats, incomplete checks and defects for review. A weak top priority cannot win on secondary strengths.
 
-## Unreleased — Experience Validation
+## Experience Validation
 
 The probe now distinguishes visible controls from main-region controls, estimates surfaces by viewport majority and marks incomplete coverage. Rebuild prior signatures before comparing revisions.
 
-## Unreleased — Experience Review
+## Experience Review
 
 Substantial tasks now carry an attention order, provisional tone and disclosure guidance. The browser probe reports visible complexity and possible grouping errors. Compare observed journeys with safeguards intact. See [Principles of Design](Principles%20of%20Design.docx) for the illustrated methodology.
 
-## Unreleased — Rendered Proof
+## Rendered Proof
 
 Added an offline standalone HTML probe for contrast, overflow, task placement, repeated compositions and Chrome print page counts. Shortened initial guidance and added explicit repair and recheck steps after earlier print and contrast failures. Results still need independent visual review.
 
-## Unreleased — Editorial Planning
+## Editorial Planning
 
 Reports and decks can share one decision, evidence, qualifications and identity while using different reading and speaking sequences. The planner recommends a display based on the question and available values. Reviews and limited edits preserve the existing order. Native output still requires rendering and inspection.
 
@@ -112,7 +142,7 @@ Reports and decks can share one decision, evidence, qualifications and identity 
 
 **Validation:** Field guide browser checks, live download checks, local links and all 554 protected asset hashes passed.
 
-## 2026-12-18 — Phase B, creative direction (unreleased)
+## 2026-12-18 — Phase B, creative direction
 
 **Changed:** Substantial new compositions use subject, task, audience and available material to compare two organizing relationships. Approved compositions, small edits and read-only reviews retain their boundaries.
 
@@ -122,7 +152,7 @@ Reports and decks can share one decision, evidence, qualifications and identity 
 
 **Validation:** 153 JavaScript tests passed. Python ran 114 tests with four skips and no failures. All 554 protected files match. Synthetic fixtures exercise selection logic without claiming a human preference or rerunning the baseline.
 
-## 2026-12-18 — Phase A, proportionate execution (unreleased)
+## 2026-12-18 — Phase A, proportionate execution
 
 **Changed:** Start with the primary task. Infer quick, standard, art-directed or production effort. Keep full verification coverage and read-only boundaries.
 
@@ -152,7 +182,7 @@ Reports and decks can share one decision, evidence, qualifications and identity 
 
 **Validation:** npm audit reported zero vulnerabilities. All 144 JavaScript tests passed. Python ran 114 tests with four skips and no failures. Live asset links, 204 local documents and 554 preserved files passed verification.
 
-## 2026-11-08 — 0.32.7: Preserve the Published Archive Pin (unreleased)
+## 2026-11-08 — 0.32.7: Preserve the Published Archive Pin
 
 **Changed:** Advanced source package/manifests to 0.32.7 and bound the approved gallery-preservation record to that source version. The published 0.32.6 Claude marketplace URL and checksum remain unchanged.
 
@@ -162,7 +192,7 @@ Reports and decks can share one decision, evidence, qualifications and identity 
 
 **Validation:** All 144 Node tests, 113 Python tests and ten platform archive checks passed again. Release metadata and the 554-file preservation gate passed. The existing CI marketplace command successfully downloaded and verified the published 0.32.6 archive against its unchanged checksum. No release, published-archive replacement, local installation or gallery change was performed.
 
-## 2026-11-08 — Color Appearance Guidance (unreleased)
+## 2026-11-08 — Color Appearance Guidance
 
 **Changed:** The skill entrypoint and automatic color workflow now route to source-backed appearance guidance. Keep color-space identity, perceptual structure and accessibility separate; preserve profiles, choose linear-light versus perceptual operations deliberately, budget chroma by output gamut and validate final exported/composited pairs. Existing opaque-sRGB helper behavior and dependency versions are unchanged.
 

@@ -1,5 +1,7 @@
 # Interactive illustrations and image hotspots
 
+For substantial new work compare [ways to explain the same material](medium-direction.md#illustrations-maps-and-diagrams) before choosing a treatment.
+
 Use this for clickable diagrams, illustrated guides, floor plans and product images with named regions. Choose internally from the artwork and existing stack; do not ask the user to choose a library or enter coordinates. The agent identifies regions, writes their descriptions, exports and verifies the result.
 
 | Artwork and project | Automatic route |

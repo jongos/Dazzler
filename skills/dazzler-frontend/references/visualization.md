@@ -1,5 +1,7 @@
 # Visualization rendering and automatic selection
 
+For substantial new work compare [ways to explain the same material](medium-direction.md#charts-tables-and-data-stories) before choosing a treatment.
+
 Read this for real charts, dashboards, data graphics, compact React metrics or editable Office charts. Use the existing project renderer when it already meets the brief; otherwise choose the appropriate adapter internally. The user supplies the purpose and data, not a library decision.
 
 ## Select the smallest suitable route

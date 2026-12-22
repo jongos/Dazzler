@@ -15,18 +15,25 @@ export function editorialPlan(kind, input, preserve, density = {}, constraints =
   if (!["document", "slides"].includes(kind))
     throw Error("Editorial planning requires document or slides");
   const slides = kind === "slides";
-  const purpose = slides
-    ? "Present a decision with one claim per beat"
-    : "Support lookup with descriptive headings and repeating table headers";
-  if (input === undefined) return { status: "interpret", purpose, preserve };
+  if (input === undefined)
+    return {
+      status: "interpret",
+      purpose: slides
+        ? "Infer the audience, delivery setting and change in understanding across frames."
+        : "Infer what the reader needs to find, follow, decide or complete.",
+      preserve,
+    };
   fields(input, ["decision", "evidence", "identity", "question", "rows", "unit", "next"]);
   const { decision, evidence, identity, question = "explain", rows = [], unit, next } = input;
   text(decision);
   text(next);
   if (!Array.isArray(evidence) || !evidence.length || evidence.length > 40)
     throw Error("Supply bounded evidence");
+  const purpose = slides
+    ? "Carry the decision and supporting claims across the presentation."
+    : "Keep the decision, qualifications and next action easy to locate.";
   const ids = new Set();
-  const facts = evidence.map((f) => {
+  const facts = Array.from(evidence, (f) => {
     fields(f, ["id", "text", "qualification", "priority"]);
     const id = text(f.id).trim();
     if (ids.has(id) || !["lead", "support"].includes(f.priority))
@@ -55,7 +62,7 @@ export function editorialPlan(kind, input, preserve, density = {}, constraints =
     if (!rows.length) throw Error("Supply values");
   } else if (rows.length || unit !== undefined) throw Error("Select a quantitative question");
   const seen = new Set();
-  const values = rows.map((row) => {
+  const values = Array.from(rows, (row) => {
     fields(row, ["label", "value"]);
     const name = text(row.label).trim();
     if (seen.has(name) || !(row.value === null || Number.isFinite(row.value)))
@@ -128,6 +135,12 @@ export function editorialPlan(kind, input, preserve, density = {}, constraints =
     next,
     facts,
     sequence,
+    ...(preserve
+      ? {}
+      : {
+          sequenceUse:
+            "Baseline for the decision brief. Keep all outcomes, exact figures and qualifications. Follow the selected reading order where unlocked. Recheck grouping indices if the order changes.",
+        }),
     display: {
       form,
       question,

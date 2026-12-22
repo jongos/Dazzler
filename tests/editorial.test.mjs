@@ -60,3 +60,39 @@ test("Trial grouping preserves all beats and respects constraints", () => {
   );
   assert.equal(plan("document").editorial.trial.groups, undefined);
 });
+
+test("Open briefs do not assume that every report is a lookup or every deck a decision", () => {
+  for (const kind of ["document", "slides"]) {
+    const ordinary = planWorkflow({ kind, direction: "new" });
+    assert.equal(ordinary.editorial.status, "interpret");
+    assert.equal(ordinary.editorial.sequence, undefined);
+    assert.notEqual(ordinary.editorial.purpose, plan(kind).editorial.purpose);
+    const { execution } = ordinary;
+    assert.doesNotMatch(execution.experience.guidance, /advanced choices/);
+    assert.ok(execution.verification);
+    assert.deepEqual(planWorkflow(ordinary.task), ordinary);
+    const existing = plan(kind, { direction: "existing" });
+    assert.deepEqual(existing.editorial.sequence, []);
+    assert.equal(existing.editorial.sequenceUse, undefined);
+    assert.equal(existing.execution.approach, undefined);
+    assert.throws(
+      () => plan(kind, { editorial: { ...editorial, rows: Array(2) } }),
+      /Invalid editorial fields/,
+    );
+    assert.throws(
+      () => plan(kind, { editorial: { ...editorial, evidence: [editorial.evidence[1], ,] } }),
+      /fields/,
+    );
+  }
+});
+
+test("Native reading work inherits its medium without requesting creative settings", () => {
+  for (const kind of ["document", "slides"]) {
+    const input = { kind, composition: { activity: "read" } };
+    const plan = planWorkflow(input);
+    assert.equal(plan.execution.explore, true);
+    assert.equal(plan.execution.initial[1], "medium-direction.md");
+    assert.deepEqual(planWorkflow(plan.task), plan);
+    assert.equal(planWorkflow({ ...input, direction: "existing" }).execution.explore, false);
+  }
+});

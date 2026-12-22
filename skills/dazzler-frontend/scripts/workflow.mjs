@@ -1,3 +1,4 @@
+import { mediumProfile } from "./medium.mjs";
 import { internalPrompt } from "./internal-prompt.mjs";
 import { experience } from "./experience.mjs";
 import { editorialPlan } from "./editorial.mjs";
@@ -119,7 +120,11 @@ function executionPlan(task, references, readOnly, preserve) {
     scope === "substantial" &&
     (task.direction === "new" ||
       task.creative !== undefined ||
-      Boolean(task.composition?.medium && task.composition?.activity && intent === "auto") ||
+      Boolean(
+        (task.composition?.medium || kind === "document" || kind === "slides") &&
+        task.composition?.activity &&
+        intent === "auto",
+      ) ||
       ["bolder", "colorize"].includes(intent));
   const level = production
     ? "production"
@@ -130,7 +135,11 @@ function executionPlan(task, references, readOnly, preserve) {
         : "standard";
   const first = new Set();
   if (readOnly) first.add("review-rules.md");
-  else if (explore) first.add("art-direction.md");
+  else if (explore) {
+    first.add("prompt.md");
+    if (mediumProfile(kind)) first.add("medium-direction.md");
+    first.add("art-direction.md");
+  }
   if (scope === "substantial" || production)
     first.add(
       {
@@ -232,9 +241,15 @@ export function planWorkflow(task = {}, privateInput) {
     typeof task.composition.existingSystem !== "boolean"
   )
     throw Error("Invalid existingSystem");
+  // A saved project defaults to continuation even when a complete activity
+  // would otherwise trigger original proposals. Keep the input round-trippable.
+  const continuing =
+    task.direction === "existing" ||
+    task.composition?.existingSystem ||
+    Boolean(task.record && task.direction !== "new");
   const composition = compositionSupported
     ? planComposition(
-        task.direction === "existing"
+        continuing
           ? { ...task.composition, existingSystem: true }
           : task.composition === undefined
             ? {}
@@ -326,31 +341,22 @@ export function planWorkflow(task = {}, privateInput) {
     ...(task.direction !== undefined ? { direction: task.direction } : {}),
   };
   if (scope === "substantial" && kind === "interface") references.add("ui-copy.md");
+  const effective = continuing ? { ...normalized, direction: "existing" } : normalized;
   const execution = executionPlan(
-    normalized,
+    effective,
     references,
     refinement.readOnly,
-    scope === "small" ||
-      refinement.readOnly ||
-      composition?.status === "preserve" ||
-      task.direction === "existing",
+    scope === "small" || refinement.readOnly || continuing,
   );
   const mode = refinement.readOnly
     ? "audit"
-    : task.direction === "existing" ||
-        task.composition?.existingSystem ||
-        (composition?.status === "preserve" && task.direction !== "new") ||
-        (task.record && task.direction !== "new")
+    : continuing || (composition?.status === "preserve" && task.direction !== "new")
       ? "existing"
       : task.direction === "new" || execution.explore
         ? "new"
         : "inspect";
-  // Keep private directions out of JSON plans, CLI output and evidence records.
-  const prepared = internalPrompt(privateInput, mode);
-  Object.defineProperty(execution, "internalPrompt", { value: prepared });
-
   if (scope === "substantial")
-    execution.experience = experience(normalized, composition, refinement.readOnly);
+    execution.experience = experience(effective, composition, refinement.readOnly);
   const editorial =
     task.editorial !== undefined ||
     (["document", "slides"].includes(kind) && scope === "substantial")
@@ -369,15 +375,23 @@ export function planWorkflow(task = {}, privateInput) {
     execution.initial.push("editorial-plan.md");
     if (editorial.display?.rows.length) ids.add("data");
   }
+  // Bind private proposals only after validating the shared editorial source.
+  const prepared = internalPrompt(privateInput, mode, { ...normalized, editorial });
+  Object.defineProperty(execution, "internalPrompt", { value: prepared });
+  const profile = mediumProfile(kind);
+  if (profile && scope === "substantial") {
+    execution.verification = profile.verify;
+    if (execution.explore) execution.approach = profile.task;
+  }
   const creative =
     task.creative !== undefined || (composition?.alternatives.length && execution.explore)
-      ? direct(normalized, composition, density, refinement.readOnly)
+      ? direct(effective, composition, density, refinement.readOnly)
       : undefined;
   if (scope === "substantial" && kind === "interface") {
     execution.copyReview =
       "Compare what users read before acting. Remove only authorized repetition. Preserve consequences and recovery. Check the revised view and task.";
     execution.verification =
-      !refinement.readOnly && (task.direction === "new" || creative?.status === "preview")
+      execution.explore && (task.direction === "new" || creative?.status === "preview")
         ? "Check the standalone HTML pair with studio-check.mjs --original A.html B.html --save views. Use --locked first when constrained. Inspect any treatmentTrial at both widths. Resolve findings before preference. Run studio-check.mjs final.html --save final-views after edits. For other targets compare host renders."
         : "Check the current render with studio-check.mjs for standalone HTML or the host renderer. Report missing checks.";
   }
@@ -410,6 +424,12 @@ export function planWorkflow(task = {}, privateInput) {
     procedure: [
       "Identify the user task and authoritative product facts separately from visual choices",
       "Inspect the affected implementation, accepted tokens and reusable components",
+      ...(execution.explore
+        ? [
+            execution.approach ??
+              "Hold required outcomes and constraints fixed. Compare ways to reach them before choosing visual treatments. Treat suggested layouts as provisional.",
+          ]
+        : []),
       "Choose relevant edge cases before implementation; test them before final delivery",
       ...refinement.procedure,
       refinement.readOnly

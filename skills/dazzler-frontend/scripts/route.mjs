@@ -1,6 +1,7 @@
 // Dazzler deterministic routing hints. Apache-2.0. No network or install step.
 import { pathToFileURL } from "node:url";
 import path from "node:path";
+import { mediumProfile } from "./medium.mjs";
 import { resolvePolicy } from "./design-policy.mjs";
 import { recommend } from "./layouts.mjs";
 import { resolveRefinement } from "./refinement.mjs";
@@ -51,6 +52,18 @@ export function route(input = {}) {
       framework,
       intent: result.refinement?.requested.intent ?? "auto",
     });
+  }
+  const medium = mediumProfile(kind);
+  if (
+    medium &&
+    !result.refinement?.readOnly &&
+    !input.designContext?.found &&
+    (!result.workflow || result.workflow.execution.explore)
+  ) {
+    result.reasons.push(
+      "For substantial new work use medium-direction.md before selecting treatments. " +
+        medium.task,
+    );
   }
   if (input.designContext?.found === true) {
     result.designContext = {
@@ -136,7 +149,7 @@ export function route(input = {}) {
   if (kind === "document" && !result.refinement?.readOnly) {
     result.options.directionHelper = "document-directions.mjs";
     result.reasons.push(
-      "For new documents or substantial restyles, develop structurally distinct candidates with document-design-space.md, then render and select for content fit. Preserve existing design on small edits.",
+      "Use document-design-space.md to test page treatments against the selected reading path. Preserve approved structure and small edits.",
     );
   }
   if (result.refinement?.readOnly) {
