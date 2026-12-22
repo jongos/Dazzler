@@ -1,5 +1,15 @@
 # Developer change notes
 
+## Unreleased — Public acknowledgments · 2026-12-22
+
+**Changed** The README and field guide now acknowledge the same four projects alphabetically, with a short description of each contribution.
+
+**Added** None.
+
+**Why** The credits explain which work shaped Dazzler without implying a ranking.
+
+**Validation** Compared both lists and checked the field guide at mobile and desktop widths. Verified local links, release metadata and gallery preservation.
+
 ## Unreleased — Design workflow and public credits · 2026-12-22
 
 **Changed** The README and field guide rank four influences by their role in the core design process. Detailed adaptation records, author credits and license files stay intact. Restored the invocation example used to generate the standalone and plugin commands for Claude.

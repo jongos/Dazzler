@@ -52,11 +52,9 @@ Created by [Jon Gosier](mailto:jon@filmhedge.com). Feedback, feature requests an
 
 ## What Shaped Dazzler
 
-In order of influence on Dazzler’s design process, from its original premise to how it reviews finished work.
-
-1. **[Frontend Design](https://github.com/davila7/claude-code-templates/tree/main/cli-tool/components/skills/creative-design/frontend-design)** by davila7. Dazzler began with this skill’s insistence on a distinct visual direction, expressed through type, color and composition.
-2. **[Frontend Design Deslop](https://github.com/samber/cc-skills/tree/f866b800353719270a9ea101a41c5e2a2618d460/skills/frontend-design-deslop)** by Samuel Berthe. Its framework shaped how Dazzler starts with the user’s task, questions generic layouts and audits the result.
-3. **[Style Science](https://github.com/jongos/style-science)** by Jon Gosier. Its design recipes and verification tools help Dazzler explore starting points and check the result against measurable requirements.
-4. **[Impeccable](https://github.com/pbakaus/impeccable)** by Paul Bakaus. Its approach to critique shaped how Dazzler points to a problem on the page, guides a repair and checks the revision.
+- **[Frontend Design](https://github.com/davila7/claude-code-templates/tree/main/cli-tool/components/skills/creative-design/frontend-design)** by davila7 shaped how Dazzler uses type, color and composition to give each project a distinct identity.
+- **[Frontend Design Deslop](https://github.com/samber/cc-skills/tree/f866b800353719270a9ea101a41c5e2a2618d460/skills/frontend-design-deslop)** by Samuel Berthe informed how Dazzler starts with the user’s task and questions generic layouts.
+- **[Impeccable](https://github.com/pbakaus/impeccable)** by Paul Bakaus inspired Dazzler’s approach to showing design problems in context and checking repairs.
+- **[Style Science](https://github.com/jongos/style-science)** by Jon Gosier contributed design recipes and tools for checking measurable requirements.
 
 Dazzler’s original work uses [Apache 2.0](LICENSE). See [adaptation history](skills/dazzler-frontend/PROVENANCE.md) and [third-party notices](THIRD_PARTY_NOTICES.md) for the full credits and licenses.
