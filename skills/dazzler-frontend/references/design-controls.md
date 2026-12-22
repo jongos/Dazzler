@@ -4,6 +4,22 @@ See [composition and refinement](composition.md) for purpose-based layout contra
 
 Use this only when the user asks for options, wants control, or requests a specific tweak. Default use is automatic through [automatic-workflow.md](automatic-workflow.md). Do not open a selector, ask for aesthetic approval or show a questionnaire before the first result merely because this guide exists.
 
+## Before design, only on explicit request
+
+For studio-check start, participation defaults to automatic. Set participation to questionnaire or dashboard only for an explicit request, then resume automatic execution with the answers.
+
+If the user wants to shape the brief, ask one questionnaire. Prefill known answers, omit settled questions and allow Auto or Skip anywhere.
+
+1. Who will use this and what should they do or understand first?
+2. Where will they see it, on what device or page size?
+3. Which facts, brand elements, examples or constraints must stay?
+4. What feeling or degree of change would suit the audience?
+5. Would you like to set spacing, type contrast or motion yourself, or leave them automatic?
+
+For visual input offer the offline dashboard. Run `node scripts/dashboard.mjs NEW_FOLDER` from the skill with an absolute output path in the project and link controls.html in that folder. Its sample illustrates metrics only. Accept the user's saved settings file or reported values. Separate the optional communication object first. Validate it with communication in scripts/clarity.mjs. Apply length to editable copy, familiarity to terminology, visibility to optional detail, expression to treatment and guidance to hints. Only length changes the sample wording. Validate the remaining variance, density and motion with resolveRefinement and pass them as refinement in the studio brief. Auto delegates each decision to the existing workflow. Preserve explicit locks, reduced motion and accessible targets. Use the answers in the private brief and proceed without another approval. No file watching, uploads or saved defaults. Without Node use the questionnaire.
+
+Otherwise infer the brief, run local checks, inspect renders and resolve issues yourself. Never require the user to inspect a candidate, choose a winner or run a command. Report unresolved limitations and relevant verification.
+
 ## Respond at the requested level
 
 - **Direct instruction:** “Make it warmer,” “use Poppins,” or “tighten the spacing” is enough to act. Change the relevant choices, preserve unrelated decisions and recheck affected constraints. Do not require the user to confirm the same instruction in a selector.

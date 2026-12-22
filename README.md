@@ -23,7 +23,7 @@ Dazzler chooses how much work to do automatically. You can lock a layout, reques
 
 ## Choose Your Version
 
-**Current source · 0.32.7** includes task-based routing, selective reuse of approved decisions, structural comparison and source-only checks. The repository installer below follows the current branch.
+**Current source · 0.32.7** includes task-based routing, selective reuse of approved decisions, structural comparison and rendered checks. For new standalone HTML, Dazzler can preview alternative type and color treatments without overwriting the original. The repository installer below follows the current branch.
 
 **[Published downloads · 0.32.6](https://github.com/jongos/Dazzler/releases/tag/v0.32.6)** include annotated browser reviews. The Claude marketplace and pinned Gemini command use this release. The gallery contains 30 illustrative examples from an earlier version.
 
@@ -44,20 +44,19 @@ For explicit control, add “keep the current layout,” “use our existing fon
 
 [Explore the field guide](https://jongos.github.io/Dazzler/) · [Browse fictional worked examples](https://jongos.github.io/Dazzler/templates/) · [Installation and rollback](maintenance/ONBOARDING.md)
 
-## In the Hex Men Family
-
-| Project | How It Complements This Work |
-|---|---|
-| [Longshot](https://github.com/jongos/Longshot) | Test interface tasks and report reproducible findings. |
-| [Style Science](https://github.com/jongos/style-science) | Connect design requirements to measurable checks and evidence. |
-| [Spiral](https://github.com/jongos/Spiral) | Find gaps in workflow handoffs, ownership and recovery. |
-| [Shatterstar](https://github.com/jongos/Shatterstar) | Simplify products while preserving important tasks. |
-| [Mojo](https://github.com/jongos/Mojo) | Make AI outputs clear and direct. |
-
-[Explore Hex Men](https://github.com/jongos/Hex-Men) for tools that complement your task.
-
 ## Further Reading
 
-[Roadmap](maintenance/ROADMAP.md) · [Eight-brief comparison](maintenance/value-study/PHASE1-RESULTS.md) · [Detailed project reference](REFERENCE.md) · [Notices and credits](REFERENCE.md#notes-and-credits)
+[Principles of Design (Word)](Principles%20of%20Design.docx) · [Roadmap](maintenance/ROADMAP.md) · [Creative range study](maintenance/CREATIVE-RANGE.md) · [Project reference](REFERENCE.md)
 
-Feedback and ideas: [Jon Gosier](mailto:jon@filmhedge.com). Original work is Apache-2.0; fonts and libraries retain their own licenses and attribution. See [LICENSE](LICENSE).
+Created by [Jon Gosier](mailto:jon@filmhedge.com). Feedback, feature requests and ideas are welcome.
+
+## What Shaped Dazzler
+
+In order of influence on Dazzler’s design process, from its original premise to how it reviews finished work.
+
+1. **[Frontend Design](https://github.com/davila7/claude-code-templates/tree/main/cli-tool/components/skills/creative-design/frontend-design)** by davila7. Dazzler began with this skill’s insistence on a distinct visual direction, expressed through type, color and composition.
+2. **[Frontend Design Deslop](https://github.com/samber/cc-skills/tree/f866b800353719270a9ea101a41c5e2a2618d460/skills/frontend-design-deslop)** by Samuel Berthe. Its framework shaped how Dazzler starts with the user’s task, questions generic layouts and audits the result.
+3. **[Style Science](https://github.com/jongos/style-science)** by Jon Gosier. Its design recipes and verification tools help Dazzler explore starting points and check the result against measurable requirements.
+4. **[Impeccable](https://github.com/pbakaus/impeccable)** by Paul Bakaus. Its approach to critique shaped how Dazzler points to a problem on the page, guides a repair and checks the revision.
+
+Dazzler’s original work uses [Apache 2.0](LICENSE). See [adaptation history](skills/dazzler-frontend/PROVENANCE.md) and [third-party notices](THIRD_PARTY_NOTICES.md) for the full credits and licenses.

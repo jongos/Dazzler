@@ -1,5 +1,97 @@
 # Developer change notes
 
+## Unreleased — Design workflow and public credits · 2026-12-22
+
+**Changed** The README and field guide rank four influences by their role in the core design process. Detailed adaptation records, author credits and license files stay intact. Restored the invocation example used to generate the standalone and plugin commands for Claude.
+
+**Added** The public reading list now links to the illustrated methodology and the creative range study. This source update brings together editorial planning, independent directions, local controls, rendered checks and font trials.
+
+**Why** Readers should be able to trace the ideas behind Dazzler without confusing companion projects or bundled dependencies with the design method.
+
+**Validation** The Chrome-enabled suite passed 190 JavaScript tests. Python passed 113 tests with four skips. Runtime integrity, font, release metadata and local link checks passed. All 554 protected files matched the gallery inventory. The creative range study distinguishes ordinary runs from separate typography trials.
+
+## Unreleased — E.11 · 2026-12-22
+
+**Changed** New directions start from the actual task before consulting examples. Verify structure, visible color and rendered type separately. Recheck source hashes after rendering and keep failed previews out of delivery.
+
+**Added** Local palette and type exploration, licensed single-file embedding and a reversible treatment trial for eligible new HTML pairs. Existing or constrained designs use the locked path.
+
+**Why** Every completed recommendation run consulted the helpers, yet none embedded a face. A rendered alternative makes it possible to judge the actual lettering, palette and hierarchy.
+
+**Validation** Eight synthetic briefs across four conditions and a separate eight-pair replay. See [the evidence and limits](maintenance/CREATIVE-RANGE.md). Templates and thumbnails unchanged.
+
+## Unreleased — E.10 · 2026-12-22
+
+**Changed** New UI work separates reading effort from spacing. Compare information structure before polishing. Recheck the task after removing editable repetition.
+
+**Added** Offline copy observations, optional communication settings, local checks for lettering over art, and a combined preview and final verification record. Incomplete paired commands identify the missing comparison.
+
+**Why** A functional screen can still repeat instructions, obscure a title or put a fee below the booking action.
+
+**Validation** Six synthetic tasks across three conditions, two recovery runs, browser regressions and an earlier headline replay. See the roadmap for results and limits. Public gallery unchanged.
+
+## Unreleased — E.9 · 2026-12-22
+
+**Changed** Keep design decisions and verification local by default. Separate required facts and interactions from creative choices. Check the first task, visual hierarchy and content relationships after repairs.
+
+**Added** Paired HTML checks can try one isolated heading or mobile slide correction per eligible preview and rerender it. Mirrored openings trigger review. Locked work skips automatic edits. Users who ask to participate can shape the brief or export type, density and motion preferences from an offline dashboard.
+
+**Why** A narrower title or a smaller canvas can hide a failed composition. Verify readability and preserve the idea without making users manage the process.
+
+## Unreleased — E.8 · 2026-12-21
+
+**Changed** Standalone review directs agents to measured repair options for unlocked display type and mobile slides.
+
+**Added** Non-overwriting candidate exports for six-width heading fitting and screen-only reflow of simple slide decks. Keep the original until the candidate passes visual and functional review.
+
+**Why** Negative tracking and inherited punctuation margins caused a heading to spill. Fixed mobile slide widths introduced horizontal scrolling after collision repairs.
+
+**Validation** Replayed the printmaking page at six widths, ran 30 matched four-way briefs and separately replayed flagged examples. Tested 175 JavaScript cases and 110 Python cases with four skips. See the roadmap for remaining limitations.
+
+## Unreleased — E.7 · 2026-12-21
+
+**Changed** Every invocation starts with fresh private direction. Continuing work reconstructs the current revision and isolates the requested change.
+
+**Added** An in-memory selector checks three independent proposals, screens constraint conflicts and near-duplicates, and favors distinct relationships within the allowed scope. The normal CLI accepts no private brief.
+
+**Why** Keep creative exploration upstream of rendering without adding prompt files or user decisions.
+
+**Validation** Checked three-way selection across five media, locked axes, constraints, continuity and serialization. Two ordinary invocations exercised the private guidance. Hidden ideation cannot be audited from public output.
+
+## Unreleased — E.6 · 2026-12-21
+
+**Changed** Paired review shares a browser with isolated contexts and concurrent widths. Compact direction now includes the concept, treatment and asset guidance.
+
+**Added** Original-work mode requires two previews and a capture destination. Each candidate reports repair needs. Structural repetition stays visible alongside technical findings. The slide review flags text scaled too small for practical reading.
+
+**Why** A clean alternative could distract from a defective render, and shrinking slides could hide collisions without making the text readable.
+
+**Validation** Four matched briefs, two follow-ups, fixed-pair timing, mobile slide replay and regression tests. See the roadmap for limitations.
+
+## Unreleased — Ordinary Skill Review
+
+One command screens standalone HTML, compares alternate openings and optionally saves the measured views. First-screen text and later slide checks flag likely legibility problems. Review the images before dismissing a warning. The checks cannot certify readability or visual quality.
+
+## Unreleased — Paired Design Review
+
+Quick start exposes contrasting openings and repetition guidance. The verify command renders standalone previews and holds potential structural repeats, incomplete checks and defects for review. A weak top priority cannot win on secondary strengths.
+
+## Unreleased — Experience Validation
+
+The probe now distinguishes visible controls from main-region controls, estimates surfaces by viewport majority and marks incomplete coverage. Rebuild prior signatures before comparing revisions.
+
+## Unreleased — Experience Review
+
+Substantial tasks now carry an attention order, provisional tone and disclosure guidance. The browser probe reports visible complexity and possible grouping errors. Compare observed journeys with safeguards intact. See [Principles of Design](Principles%20of%20Design.docx) for the illustrated methodology.
+
+## Unreleased — Rendered Proof
+
+Added an offline standalone HTML probe for contrast, overflow, task placement, repeated compositions and Chrome print page counts. Shortened initial guidance and added explicit repair and recheck steps after earlier print and contrast failures. Results still need independent visual review.
+
+## Unreleased — Editorial Planning
+
+Reports and decks can share one decision, evidence, qualifications and identity while using different reading and speaking sequences. The planner recommends a display based on the question and available values. Reviews and limited edits preserve the existing order. Native output still requires rendering and inspection.
+
 ## 2026-12-18 — Field Guide Edition 14
 
 **Changed:** The README and landing page explain task-led design, focused edits and the difference between current source and published downloads.

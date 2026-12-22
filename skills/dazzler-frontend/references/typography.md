@@ -4,6 +4,12 @@ For persistent records, fluid typography, safe token interchange and compatible 
 
 Typography establishes hierarchy, reading rhythm and product identity. Select it early enough to shape the layout, then test real content at actual sizes. Font choice alone cannot rescue poor measure, spacing, contrast or hierarchy.
 
+## Single-file HTML
+
+For new work add --varied to recommend. It separates equally suitable families by classification and mood, then uses actual text to break ties reproducibly. Add --inline for bundled OFL faces with supported embedding metadata. Check size, coverage and style. Use a single /*DAZZLER_FONT*/ marker inside the style block of a trusted UTF-8 draft. Set the chosen css_family and matching weight explicitly with a fallback. Run `python scripts/fonts.py embed FAMILY_ID FILENAME draft.html new.html` using exact catalog values. It embeds unmodified bytes and notices, with no network or system installation. Rerender the final HTML and verify the heading against Chromium's sampled font runs. A sample cannot verify every glyph. Use the normal project exporter for external assets.
+
+The unlocked paired check tries one separate title treatment when a simple system heading permits it. It uses actual lettering, weight, editorial or task cues and a bounded local font. With suitable paragraph copy it can also test a second reading face. The two binaries together stay within 550,000 bytes before encoding. A flat surface may support a different title ink related to an existing color. Python 3 and the full asset bundle are optional. The trial never overwrites the original or changes approval status. Inspect its screenshots, wrapping, color associations and measured family before adopting it. Check every affected paragraph, weight, symbol and control. A successful sample only confirms what Chromium measured.
+
 ## Automatically choose a suitable font
 
 Preserve user-selected fonts and established brand systems. When the brief leaves typography open, choose a best-fit option yourself; do not ask the user to pick from a long font menu. Explain the choice briefly in terms of the audience and task. “Best” is contextual, not a universal ranking.

@@ -30,11 +30,20 @@ export function route(input = {}) {
       typeof input.workflow !== "object" ||
       Array.isArray(input.workflow) ||
       Object.keys(input.workflow).some(
-        (k) => !["scope", "features", "density", "delivery", "direction", "record"].includes(k),
+        (k) =>
+          ![
+            "scope",
+            "features",
+            "density",
+            "delivery",
+            "direction",
+            "record",
+            "editorial",
+          ].includes(k),
       )
     )
       throw Error(
-        "Workflow accepts scope, features, delivery, direction, record and density; use route kind, framework and refinement",
+        "Workflow accepts scope, features, delivery, direction, record, editorial and density; use route kind, framework and refinement",
       );
     result.workflow = planWorkflow({
       ...input.workflow,

@@ -1,10 +1,10 @@
 {
   "version": "0.32.7",
-  "baselineCommit": "716f9558dcff3746a3799ff2479fd357a1c65210",
+  "baselineCommit": "2ea48c095399186b0607d4802b925300f1ed3f44",
   "ownerInstruction": "Preserve our existing design rules and do not regenerate the templates or thumbnails yet.",
   "galleryVersion": "0.32.0",
-  "runtimeSha256": "cf1df9fefb7d4b19049a3cfb9861ec9662fab08581c190df90b7dca2ed6f22fb",
-  "skillSha256": "878e394c02e492560e77afb44b492661b9cd580c03f278b59cb7eb2de908923d",
+  "runtimeSha256": "605a1530f0256a54788bad2da78be29cb9e2f90b3ebc5e6341fba6021949ec72",
+  "skillSha256": "abba28eac3e62219494521907fd1c76911783bb2ea7b210e3ecaf1d94d7227fe",
   "files": {
     "skills/dazzler-frontend/assets/art-direction/atlas-chart.json": "d25e99c318505b33deb58e58be834fec1227b48eca6107ca74221b3d6d9fab17",
     "skills/dazzler-frontend/assets/art-direction/atlas-tokens.css": "77eb83431204b67584adab2382324111b939b7db84a28e22fbe2ff1283e45e6b",

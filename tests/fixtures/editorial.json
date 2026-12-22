@@ -1,0 +1,26 @@
+{
+  "decision": "Pilot Thursday Evening Hours",
+  "next": "Authorize six weeks of staffing, then review visits and staff time.",
+  "identity": { "heading": "Georgia", "body": "Arial", "ink": "142942", "accent": "006956" },
+  "question": "compare",
+  "unit": "Visits per evening",
+  "rows": [
+    { "label": "Tuesday", "value": 32 },
+    { "label": "Wednesday", "value": 41 },
+    { "label": "Thursday", "value": 58 }
+  ],
+  "evidence": [
+    {
+      "id": "staff",
+      "priority": "support",
+      "text": "Two staff members must cover each evening.",
+      "qualification": "Confirm both shifts before announcing the pilot."
+    },
+    {
+      "id": "demand",
+      "priority": "lead",
+      "text": "Thursday drew the most visits.",
+      "qualification": "Each weekday was sampled once. Repeat demand is uncertain."
+    }
+  ]
+}

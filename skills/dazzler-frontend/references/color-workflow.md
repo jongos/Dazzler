@@ -1,6 +1,8 @@
 # Color selection and implementation
 
-Use for new palettes or substantial changes; preserve tokens for small edits. Infer unspecified choices from the brief, content, audience and brand. Ask only about indispensable inputs or conflicting hard constraints. Mood describes intent, not universal psychology.
+For new palettes infer intent from content, audience and brand. Preserve small edits. Ask only about conflicting or indispensable inputs. Mood is subjective. Run `node scripts/treatments.mjs [config.json]` to compare up to three checked role sets per mode in OKLab using the ranges and locks below.
+
+A paired check compares sampled visible colors, including artwork. Compare whole-page coverage and the distribution of chromatic pixels separately. Sparse accents may be unmeasurable. When two directions look interchangeable, rethink how color groups content or guides action. Repainting a heading alone rarely solves that problem.
 
 ## Avoid Accidental House Style
 
@@ -10,9 +12,9 @@ For collections, call `reviewCollection` from `scripts/collection-color.mjs` wit
 
 ## Choose a direction
 
-For new palettes, explore an agent-authored intent. The [88 reference palettes](color-palettes.json) do not bound the design space. Preserve existing projects and explicit catalog selections. Translate subject, mood, material, cultural context and brand into ranges and role relationships; the helper does not interpret natural language. Avoid industry stereotypes.
+The [88 references](color-palettes.json) are optional. Translate the subject into ranges and relationships. The engine cannot read intent. Preserve approved choices and avoid stereotypes.
 
-Explore hue offsets, lightness, chroma, colored neutrals and page fields. Named harmonies, three-color schemes and 60/30/10 ratios are optional. Consider sharp accents on chromatic fields, warm/cool tension, lightness separation or related luminous hues. Evaluate area and adjacency in the composition.
+Explore chromatic fields, lightness, temperature, area and adjacency. Named harmonies and ratios are optional.
 
 ### Geometry and Perception
 

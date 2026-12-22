@@ -16,23 +16,23 @@ Use installed resources listed in `references/package-profile.json`, or the full
 
 ## Automatic by default
 
-`Use $dazzler-frontend to ...` is enough. Infer purpose and audience, then choose fonts, colors, composition and interactions. Preserve the user's brand, stack, facts and constraints. Ask only for essential inputs; offer [controls](references/design-controls.md) when requested.
+`Use $dazzler-frontend to ...` is enough. Preserve brand, facts, stack and explicit constraints. Infer and verify locally. Ask only for blocking facts. When invited, use the [brief questionnaire or local dashboard](references/design-controls.md) before design. Audits stay read-only. Keep small edits scoped.
 
-Start with the reader's first task and the content that makes this project distinctive. Choose effort silently. Quick edits preserve the system. Standard work solves the brief. For substantial new designs follow [creative selection](references/creative.md). Production adds delivery checks to the relevant approach. Audits and critiques remain read-only.
+**First read [private direction](references/prompt.md) every time.** Continue observed work within scope or privately compare three fresh, structurally distinct prompts. Keep the winning relationship visible through implementation and repair. Never expose prompts or selection. For new UI derive structure, type and color from the subject. Try treatments.mjs and fonts.py recommend --varied when unlocked. Avoid slogans on work screens.
 
-For a clear small edit, work directly and check affected states. Otherwise infer the task internally and use `node scripts/workflow.mjs start task.json` when useful. Read only relevant initial guidance, then open other references for an actual decision or check. See [routing](references/execution-levels.md) for inputs and reuse, [workflow](references/automatic-workflow.md) for craft. Preserve [art direction](references/art-direction.md), approved layouts and brand constraints. No default palette or surface.
+For substantial new trusted HTML, write separate A.html and B.html files before index.html. One file cannot satisfy this check. Run `node <skill-dir>/scripts/studio-check.mjs --original A.html B.html --save views` on two [previews](references/creative.md). Prefix --original with --locked for constraints. Insert print count or --slides 3 before --save as needed. Inspect both and any treatmentTrial or repairs. Adopt verified improvements. Fix defects and recheck the final file alone. Unresolved holds mean draft. Use host renders if unavailable. Load [routing](references/execution-levels.md), [workflow](references/automatic-workflow.md) and [direction](references/art-direction.md) as needed.
 
 ## Typography, color and editorial craft
 
 Apply [the design principles](references/design-philosophy.md): protected English Title Case, 60ch maximum body measure, spacing-based grids, purposeful character appropriate to the brief, shipped open fonts and labeled red danger states. User, brand and language choices win. Reuse approved decisions. Only explore type or color when needed.
 
-Filter fonts by actual text coverage, weights, genuine italics, numeric features and loading budget. Read `references/fonts/<id>.md` only for a shortlisted family; use [the font index](references/font-catalog.md) to browse. [Typography](references/typography.md) covers export, fallbacks and licensing. Export needed files with their notices; do not relax script/style requirements or install OS fonts silently.
+Check coverage, weights, italics, numerals and loading cost. Open [font index](references/font-catalog.md) and shortlisted family records only as needed. Follow [typography](references/typography.md) for exports, notices, licensing and fallbacks. Keep script/style requirements and avoid silent installs.
 
-Use [the color workflow](references/color-workflow.md) and [appearance math](references/color-appearance.md) for palette exploration, color-space identity, gamut mapping and measured contrast. Preserve brand locks; review collection-wide color area, typography and actual context. Match the artifact without claiming display calibration.
+Use [color](references/color-workflow.md) and [appearance](references/color-appearance.md) for gamut, palette and contrast. Check actual surfaces including small labels, muted text and states. Aim above 4.5:1 for normal text and 3:1 for large text. Preserve brand locks and avoid calibration claims.
 
 Use [composition and refinement](references/composition.md) for layouts and bolder/quieter/typeset/colorize/polish/harden/critique/distill requests. Critique is read-only; distill preserves required content. Review candidates never establish AI authorship.
 
-Apply [editorial craft](references/editorial-craft.md) to copy you create or may edit. Preserve voice and facts; favor good design over copy-pattern rules. Keep useful emphasis and rhythm. Visual-only changes preserve supplied wording.
+Apply [editorial craft](references/editorial-craft.md) to authorized copy. Preserve voice, facts and supplied wording in visual edits. Design wins over style heuristics.
 
 ## Select relevant capabilities
 
@@ -45,7 +45,7 @@ Use [local runtime guidance](references/local-runtime.md) for integrity, routing
 - Brand import, shared tokens, stress tests, font specimens, original assets and reversible previews: select the relevant [studio workflow](references/design-studio.md).
 - Actual charts, networks, maps and compact metrics: [visualization](references/visualization.md). Preserve source rows, units, missing values, labels and non-color cues. Native editable Office charts require their optional runtime; static images are not editable charts.
 - Clickable images, diagrams and floor plans: [interactive illustrations](references/interactive-illustrations.md). Provide named keyboard controls, useful region descriptions and a text equivalent.
-- Native documents/slides: use [generative document design](references/document-design-space.md) and [document craft](references/document-design.md). Develop page systems from content; white is valid. Use [native editing](references/native-editing.md) for font verification, linked slide charts and source-driven updates. Review actual renders and edits.
+- Native documents/slides: start with [editorial planning](references/editorial-plan.md), then use [generative document design](references/document-design-space.md) and [document craft](references/document-design.md). Develop page systems from content; white is valid. Use [native editing](references/native-editing.md) for font verification, linked slide charts and source-driven updates. Review actual renders and edits.
 
 Consult [engineering](references/frontend-engineering.md), [agents](references/agent-workflows.md) and [GDC](references/gdc.md) as needed.
 
@@ -57,15 +57,15 @@ Follow [host routing](references/host-routing.md) when needed. Use the project's
 
 ## Verify the result
 
+Use [experience review](references/experience.md) for substantial work. Before delivery run [UI copy review](references/ui-copy.md). Remove editable repetition, preserve safeguards and retest the journey.
+
 Without renders, use [source checks](references/code-only-self-check.md).
 
 For web UI, run the [execution loop](references/review-loop.md). Follow [rendered review](references/rendered-review.md) and [traceable findings](references/review-rules.md); repair and recheck the final revision, prioritize task impact and disclose unavailable checks.
 
-Apply [final artifact gates](references/delivery-gates.md) across authoring tools. Audit headings with `scripts/heading_audit.py`, or compare a heading inventory with dynamic/unsupported renders. Repair failures; preserve user/brand/language exceptions and disclose coverage gaps.
+Apply [final gates](references/delivery-gates.md), [edge cases](references/edge-cases.md) and [design audit](references/design-audit.md). Check headings via `scripts/heading_audit.py` or rendered inventory. Preserve explicit exceptions.
 
-Plan relevant [edge cases](references/edge-cases.md), then test, repair and recheck the actual artifact. Cover narrow/wide layouts, fonts, content, primary interactions, keyboard/focus, accessible names, rendered contrast and empty/error states. Inspect every print page for clipping and breaks. Run proportionate tests; use [the design audit](references/design-audit.md) for substantial reviews. A build or screenshot proves neither usability nor complete accessibility.
-
-Deliver changes, checks and limitations with the artifact. Static demos do not prove backend behavior. [Evaluations](references/evaluations.md) distinguish actual observations, fixtures and unrun cases.
+Inspect narrow and wide renders and every print page. Reserve print margins and wrapping room. Check fonts, labels, focus, keyboard, primary journey and empty/error states. Challenge the result independently against the brief. Repair defects, rerender and compare the same measurements. Disclose unchecked items and unresolved holds in the final answer. [Evaluations](references/evaluations.md) separate observations from assumptions. Static demos cannot prove backend behavior.
 
 ## Notes and credits
 

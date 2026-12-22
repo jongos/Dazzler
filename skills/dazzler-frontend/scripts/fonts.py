@@ -1,6 +1,8 @@
 """Offline font shortlist and project-local export. Python standard library only."""
 
 import argparse
+import base64
+import re
 import hashlib
 import json
 import shutil
@@ -49,7 +51,10 @@ def shortlist(
     features=(),
     max_bytes=None,
     family=None,
+    varied=False,
+    inline=False,
 ):
+    fonts = list(fonts) if varied else fonts
     results = []
     chars = {ord(c) for c in unicodedata.normalize("NFC", text) if c not in "\n\r\t"}
     for font in fonts:
@@ -57,10 +62,14 @@ def shortlist(
             family and font["id"] != family
         ):
             continue
+        if inline and (font["status"] != "bundled" or font["license"] != "OFL-1.1"):
+            continue
         if role not in font["roles"]:
             continue
         faces = []
         for face in font["files"]:
+            if inline and face["embedding_bits"] not in (0, 8):
+                continue
             if face["css_style"] != ("italic" if italic else "normal"):
                 continue
             if not supports_weight(face, weight) or not covers_codes(face, chars):
@@ -105,7 +114,33 @@ def shortlist(
                 "reason": "Matches role and requested file-level constraints; compare visually before final selection.",
             }
         )
-    return sorted(results, key=lambda r: (-r["score"], r["name"]))
+    ranked = sorted(results, key=lambda r: (-r["score"], r["name"]))
+    if not varied:
+        return ranked
+    # Keep hard filters and mood fit. Break ties by dissimilarity to earlier choices.
+    families = {f["id"]: f for f in fonts}
+
+    def distance(x, y):
+        a, b = families[x["id"]], families[y["id"]]
+        u, v = set(a["moods"]), set(b["moods"])
+        return (
+            a.get("directory_classification") != b.get("directory_classification")
+        ) + len(u ^ v) / max(len(u | v), 1)
+
+    selected = []
+    tie = {x["id"]: hashlib.sha256((text + x["id"]).encode()).digest() for x in ranked}
+    while ranked:
+        pick = max(
+            ranked,
+            key=lambda x: (
+                x["score"],
+                min((distance(x, y) for y in selected), default=0),
+                tie[x["id"]],
+            ),
+        )
+        selected.append(pick)
+        ranked.remove(pick)
+    return selected
 
 
 def checked_file(entry):
@@ -179,10 +214,132 @@ def export(font, destination, filenames=()):
     return target
 
 
+def verified_css(font, filename):
+    if font["status"] != "bundled" or font["license"] != "OFL-1.1":
+        raise ValueError("Inline export requires a bundled OFL family")
+    face = next((f for f in font["files"] if f["filename"] == filename), None)
+    if not face or face["embedding_bits"] not in (0, 8):
+        raise ValueError(
+            "Select an eligible face with unrestricted or editable embedding"
+        )
+    return face, inline_css(font, face)
+
+
+def inline_css(font, face):
+    filename = face["filename"]
+    notices = []
+    for entry in font["support_files"]:
+        asset = checked_file(entry)
+        # This verified OFL text has one legacy single-byte character.
+        legacy = (
+            entry["sha256"]
+            == "28f6979946897ff9d8771ce4949e6c51fbfee99c29f31a93ffa575171ac37622"
+        )
+        notices.append(asset.read_text(encoding="latin1" if legacy else "utf8"))
+    notes = "\n".join(notices)
+    if "SIL OPEN FONT LICENSE" not in notes.upper() or "COPYRIGHT" not in notes.upper():
+        raise ValueError("Missing license or copyright")
+    raw = checked_file(face).read_bytes()
+    uri = "data:font/" + face["format"] + ";base64," + base64.b64encode(raw).decode()
+    css = css_for([face]).replace("./" + quote(filename), uri)
+    replacement = "/*\n" + notes.replace("*/", "* /") + "\n*/\n" + css
+    if re.search(r"</style", replacement, re.I):
+        raise ValueError("Unsafe style terminator")
+    return replacement
+
+
+def embed(font, filename, source, destination):
+    """Expand one explicit CSS marker in trusted HTML. Never modify the source."""
+    face, replacement = verified_css(font, filename)
+    src, dest = Path(source), Path(destination)
+    if any(
+        p.suffix.lower() != ".html" for p in (src, dest)
+    ) or dest.resolve().is_relative_to(SKILL.resolve()):
+        raise ValueError("Use HTML and a new output outside the skill")
+    with src.open("rb") as stream:
+        data = stream.read(8_000_001)
+    marker = "/*DAZZLER_FONT*/"
+    text = data.decode("utf8")
+    if (
+        len(data) > 8_000_000
+        or text.count(marker) != 1
+        or not re.search(
+            r"<style\b[^>]*>[^<]*?/\*DAZZLER_FONT\*/[^<]*?</style\s*>", text, re.I
+        )
+    ):
+        raise ValueError("Expected one /*DAZZLER_FONT*/ marker in trusted CSS")
+    result = data.replace(marker.encode(), replacement.encode())
+    if len(result) > 8_000_000:
+        raise ValueError("Use a smaller font or separate project assets")
+    with dest.open("xb") as out:
+        out.write(result)
+    return {"family": face["css_family"], "bytes": len(result)}
+
+
+def trial(fonts, data):
+    # Fit the existing title's metrics and the kind of reading it supports.
+    text = data["text"]
+    weight = data["weight"]
+    if (
+        not isinstance(text, str)
+        or not 1 <= len(text) <= 140
+        or not isinstance(weight, int)
+        or not 1 <= weight <= 1000
+    ):
+        raise ValueError("Invalid heading")
+    if data["serif"]:
+        moods = ["literary", "warm", "editorial"]
+    elif data.get("chart"):
+        moods = ["condensed", "confident", "geometric", "modern"]
+    elif data["tool"]:
+        moods = ["technical", "practical", "clean", "friendly"]
+    elif data["compact"]:
+        moods = ["condensed", "confident", "geometric"]
+    else:
+        moods = ["editorial", "friendly", "geometric"]
+    choices = shortlist(
+        fonts,
+        "heading",
+        moods,
+        text,
+        weight,
+        max_bytes=420000,
+        varied=True,
+        inline=True,
+    )
+    if not choices or not choices[0]["matched_moods"]:
+        return None
+    best = choices[0]
+    font = next(f for f in fonts if f["id"] == best["id"])
+    face, css = verified_css(font, best["file"])
+    result = {"css": css, "family": face["css_family"]}
+    reading = data.get("reading")
+    if reading and isinstance(reading, str) and len(reading) <= 350:
+        bodies = shortlist(
+            fonts,
+            "body",
+            ["clean", "practical", "friendly", "modern"],
+            reading,
+            400,
+            max_bytes=550000 - best["bytes"],
+            varied=True,
+            inline=True,
+        )
+        for body in bodies:
+            if not body["matched_moods"] or body["id"] == best["id"]:
+                continue
+            family = next(f for f in fonts if f["id"] == body["id"])
+            _, rules = verified_css(family, body["file"])
+            result.update(reading=body["css_family"], css=css + "\n" + rules)
+            break
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("list")
+    sub.add_parser("trial")
     rec = sub.add_parser("recommend")
     rec.add_argument(
         "--role", choices=["ui", "body", "heading", "display", "code"], required=True
@@ -205,6 +362,13 @@ def main():
         type=Path,
         help="Explicit project-local user-fonts.json; never discovered automatically",
     )
+    rec.add_argument("--varied", action="store_true")
+    rec.add_argument("--inline", action="store_true")
+    inline = sub.add_parser("embed")
+    inline.add_argument("family")
+    inline.add_argument("filename")
+    inline.add_argument("source")
+    inline.add_argument("destination")
     exp = sub.add_parser("export")
     exp.add_argument("family")
     exp.add_argument("--dest", required=True, type=Path)
@@ -226,6 +390,8 @@ def main():
             from local_fonts import import_local
 
             result = import_local(args.src, args.dest, args.license, args.license_file)
+        elif args.command == "trial":
+            result = trial(fonts, json.loads(sys.stdin.buffer.read(8192)))
         elif args.command == "list":
             result = [
                 {k: f[k] for k in ("id", "name", "status", "roles", "moods", "license")}
@@ -254,6 +420,8 @@ def main():
                 args.feature,
                 args.max_bytes,
                 args.family,
+                args.varied,
+                args.inline,
             )[: args.limit]
             if not result:
                 print(
@@ -269,10 +437,13 @@ def main():
             font = next((f for f in fonts if f["id"] == args.family), None)
             if font is None:
                 raise ValueError("Unknown family; use the list command")
-            result = {"exported_to": str(export(font, args.dest, args.file))}
+            if args.command == "embed":
+                result = embed(font, args.filename, args.source, args.destination)
+            else:
+                result = {"exported_to": str(export(font, args.dest, args.file))}
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, KeyError, TypeError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
 

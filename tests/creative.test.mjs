@@ -83,3 +83,18 @@ test("Color swaps are not alternatives and originality only breaks viable ties",
   assert.equal(choose([a, b], { priority: "expression" }).preferred, b.id);
   assert.equal(choose([a, b]).verified, false);
 });
+
+test("Quick start exposes different openings and protects approved layouts", () => {
+  const plan = planWorkflow(task).execution;
+  assert.equal(new Set(plan.directions.map((d) => d.opening)).size, 2);
+  assert.match(plan.verification, /pair/);
+  for (const extra of [{ intent: "audit" }, { scope: "small" }, { direction: "existing" }])
+    assert.equal(planWorkflow({ ...task, ...extra }).execution.directions, undefined);
+});
+test("Weak brief priority cannot win on unrelated strengths", () => {
+  const [a, b] = previews();
+  a.expression = "weak";
+  a.access = "strong";
+  b.expression = "weak";
+  assert.equal(choose([a, b], { priority: "expression" }).status, "revise");
+});

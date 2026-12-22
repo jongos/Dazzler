@@ -1,5 +1,8 @@
+import { internalPrompt } from "./internal-prompt.mjs";
+import { experience } from "./experience.mjs";
+import { editorialPlan } from "./editorial.mjs";
 // Original Dazzler task planning and reported-evidence coverage. Apache-2.0.
-// No browser execution, network access, project mutation or inferred certification.
+// Planning stays pure. Only the explicit verify command opens submitted HTML.
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { readJSON } from "./runtime.mjs";
@@ -156,7 +159,7 @@ function executionPlan(task, references, readOnly, preserve) {
   };
 }
 
-export function planWorkflow(task = {}) {
+export function planWorkflow(task = {}, privateInput) {
   object(
     task,
     [
@@ -171,6 +174,7 @@ export function planWorkflow(task = {}) {
       "direction",
       "record",
       "creative",
+      "editorial",
     ],
     "workflow task",
   );
@@ -316,10 +320,12 @@ export function planWorkflow(task = {}) {
     ...(task.density !== undefined ? { density: structuredClone(task.density) } : {}),
     ...(task.composition !== undefined ? { composition: structuredClone(task.composition) } : {}),
     ...(task.delivery !== undefined ? { delivery: task.delivery } : {}),
+    ...(task.editorial !== undefined ? { editorial: structuredClone(task.editorial) } : {}),
     ...(task.creative !== undefined ? { creative: structuredClone(task.creative) } : {}),
     ...(task.record !== undefined ? { record: structuredClone(task.record) } : {}),
     ...(task.direction !== undefined ? { direction: task.direction } : {}),
   };
+  if (scope === "substantial" && kind === "interface") references.add("ui-copy.md");
   const execution = executionPlan(
     normalized,
     references,
@@ -329,17 +335,72 @@ export function planWorkflow(task = {}) {
       composition?.status === "preserve" ||
       task.direction === "existing",
   );
+  const mode = refinement.readOnly
+    ? "audit"
+    : task.direction === "existing" ||
+        task.composition?.existingSystem ||
+        (composition?.status === "preserve" && task.direction !== "new") ||
+        (task.record && task.direction !== "new")
+      ? "existing"
+      : task.direction === "new" || execution.explore
+        ? "new"
+        : "inspect";
+  // Keep private directions out of JSON plans, CLI output and evidence records.
+  const prepared = internalPrompt(privateInput, mode);
+  Object.defineProperty(execution, "internalPrompt", { value: prepared });
+
+  if (scope === "substantial")
+    execution.experience = experience(normalized, composition, refinement.readOnly);
+  const editorial =
+    task.editorial !== undefined ||
+    (["document", "slides"].includes(kind) && scope === "substantial")
+      ? editorialPlan(
+          kind,
+          task.editorial,
+          composition?.status === "preserve" ||
+            refinement.readOnly ||
+            task.direction === "existing",
+          density,
+          densityInput,
+        )
+      : undefined;
+  if (editorial) {
+    references.add("editorial-plan.md");
+    execution.initial.push("editorial-plan.md");
+    if (editorial.display?.rows.length) ids.add("data");
+  }
   const creative =
     task.creative !== undefined || (composition?.alternatives.length && execution.explore)
       ? direct(normalized, composition, density, refinement.readOnly)
       : undefined;
+  if (scope === "substantial" && kind === "interface") {
+    execution.copyReview =
+      "Compare what users read before acting. Remove only authorized repetition. Preserve consequences and recovery. Check the revised view and task.";
+    execution.verification =
+      !refinement.readOnly && (task.direction === "new" || creative?.status === "preview")
+        ? "Check the standalone HTML pair with studio-check.mjs --original A.html B.html --save views. Use --locked first when constrained. Inspect any treatmentTrial at both widths. Resolve findings before preference. Run studio-check.mjs final.html --save final-views after edits. For other targets compare host renders."
+        : "Check the current render with studio-check.mjs for standalone HTML or the host renderer. Report missing checks.";
+  }
   if (creative?.candidates.length) {
     references.add("creative.md");
     execution.initial.push("creative.md");
+    execution.directions = creative.candidates.map(
+      ({ id, opening, challenge, lead, concept, treatment, asset }) => ({
+        concept,
+        treatment,
+        asset,
+        id,
+        opening,
+        challenge,
+        lead,
+      }),
+    );
+    execution.selection = creative.status;
   }
   return {
     schemaVersion: 1,
     ...(creative ? { creative } : {}),
+    ...(editorial ? { editorial } : {}),
     task: normalized,
     execution,
     density,
@@ -537,12 +598,35 @@ export function assessEvidence(input) {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href)
   await cli(
-    "workflow.mjs plan|start|assess INPUT.json",
+    "workflow.mjs plan|start|assess|verify INPUT.json",
     {},
     async (_v, args) => {
-      if (!["plan", "start", "assess"].includes(args[0]) || !args[1])
-        throw Error("Use plan, start or assess with an input file");
+      if (!["plan", "start", "assess", "verify"].includes(args[0]) || !args[1])
+        throw Error("Use plan, start, verify or assess with an input file");
       const input = await readJSON(args[1]);
+      if (args[0] === "verify") {
+        object(input, ["task", "files", "pages"], "HTML verification");
+        const plan = planWorkflow(input.task);
+        const pair = !!plan.creative?.candidates.length;
+        if (
+          !Array.isArray(input.files) ||
+          input.files.length !== (pair ? 2 : 1) ||
+          !input.files.every((f) => typeof f === "string" && /\.html?$/i.test(f))
+        )
+          throw Error(pair ? "Provide both HTML previews" : "Provide one HTML file");
+        const { proof, proofPair } = await import("./proof.mjs");
+        const result = pair
+          ? await proofPair(...input.files, input.pages)
+          : await proof(input.files[0], input.pages);
+        const blocked =
+          !["compare", "visual-review-required"].includes(result.status) ||
+          plan.creative?.status === "revise";
+        console.log(
+          JSON.stringify({ status: blocked ? "hold" : "review", verified: false, result }),
+        );
+        if (blocked) process.exitCode = 1;
+        return;
+      }
       console.log(
         JSON.stringify(
           args[0] === "start"

@@ -102,6 +102,32 @@ export function direct(task, composition, density, readOnly) {
       "Reveal cause and effect one step at a time with consistent visual anchors.",
     ],
   };
+  const alternatives = {
+    discover: [
+      "Start with a navigable collection organized by a meaningful difference.",
+      "Start inside one telling detail and reveal the whole through a sequence.",
+    ],
+    operate: [
+      "Keep the work list and its effects visible together.",
+      "Put the current decision in focus with a persistent progress and recovery path.",
+    ],
+    decide: [
+      "Lead with the recommendation and anchor it to the decisive fact.",
+      "Start with competing consequences and resolve them into a decision.",
+    ],
+    compare: [
+      "Align comparable items along one shared axis.",
+      "Use a range overview linked to an exception and its context.",
+    ],
+    read: [
+      "Make the argument continuous with typographic pauses.",
+      "Pair the passage with a parallel stream of evidence.",
+    ],
+    understand: [
+      "Show the whole system with its strongest link emphasized.",
+      "Trace a single change through its effects in order.",
+    ],
+  };
   const candidates = composition.alternatives.map(({ id, relationship }, i) => {
     const shape = shapes[id];
     const focus =
@@ -114,6 +140,10 @@ export function direct(task, composition, density, readOnly) {
       lead: shape[0],
       asset: asset(content, activity, shape[0]),
       treatment: emphasis[activity][i],
+      opening: alternatives[activity][i],
+      challenge: history.some((previous) => match(shape, previous) >= 2)
+        ? "Rebuild the opening around a different content relationship unless consistency is required."
+        : "Check whether the opening still makes sense if the subject changes.",
       repeat: history.some((previous) => match(shape, previous) >= 2),
     };
   });
@@ -160,6 +190,7 @@ export function direct(task, composition, density, readOnly) {
       r.constraintsMet &&
       r.accessible &&
       plan.tasks.every((id) => r.completed.includes(id)) &&
+      r[order[0]] !== "weak" &&
       r.access !== "weak" &&
       r.clarity !== "weak",
   );
