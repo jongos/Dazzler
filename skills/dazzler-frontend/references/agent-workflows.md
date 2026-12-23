@@ -13,6 +13,8 @@ Kinds: interface, document, slides, chart, illustration. Frameworks: none, react
 
 For an existing route request, add `"workflow":{"scope":"substantial","features":["forms"]}`. The router uses its kind, framework and refinement intent to return a compatible workflow. Omitting workflow preserves the existing routing contract. The report names relevant reference files and starts every check as `not-run`.
 
+For [local design memory](design-memory.md), run the helpers from the project root. The agent reports changes and observed final roles. Only final assessment may update the local cache.
+
 The optional `density` object uses [task-led density](density.md); infer it from actual content. Plans return a provisional density decision. Pass it under `workflow.density` when routing. The density check applies to substantial work, explicit density context and relevant layout intents. Feature-specific references load only when selected.
 
 For a pass on density or the three interaction capabilities, supply observation `cases` with each planned `requiredCases` name, status (pass/fail/not-run/excluded) and detail. At least one must be tested, none may fail or remain not-run; exclusions require reasons. Evidence references must identify actual tests/renders, not this schema.

@@ -42,6 +42,16 @@ class ApprovedPreflightTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check_preflight(folder)
 
+    def test_partial_or_failed_turn_invalidates_preflight(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp)
+            for extra in ['{"type":"turn.failed"}', '{"type":']:
+                self.fixture(folder)
+                with (folder / "events.jsonl").open("a") as events:
+                    events.write("\n" + extra)
+                with self.assertRaises(ValueError):
+                    check_preflight(folder)
+
     def test_success_records_evidence_hashes(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp)

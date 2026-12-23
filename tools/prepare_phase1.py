@@ -1,13 +1,41 @@
 """Freeze a Git revision and prepare eight paired trials; never invokes inference."""
 
 import argparse
-import io
+import tempfile
+import shutil
 import json
 from pathlib import Path
 import subprocess
 import zipfile
 
 from compare_value import ROOT, prepare, inventory, write_manifest
+
+
+def freeze_revision(snapshot, revision):
+    # Materialize the one retained skill directly. Keep large archives off the heap.
+    prefix = "skills/dazzler-frontend/"
+    with tempfile.TemporaryFile() as archive:
+        subprocess.run(
+            ["git", "archive", "--format=zip", revision, prefix],
+            stdout=archive,
+            check=True,
+            cwd=ROOT,
+        )
+        archive.seek(0)
+        with zipfile.ZipFile(archive) as bundle:
+            for entry in bundle.infolist():
+                if entry.is_dir():
+                    continue
+                if not entry.filename.startswith(prefix):
+                    raise ValueError("Unexpected archive member")
+                target = (snapshot / entry.filename[len(prefix) :]).resolve()
+                if not target.is_relative_to(snapshot.resolve()):
+                    raise ValueError("Archive path outside snapshot")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with bundle.open(entry) as source, target.open("xb") as dest:
+                    shutil.copyfileobj(source, dest)
+    if not (snapshot / "SKILL.md").is_file():
+        raise ValueError("Frozen skill is missing")
 
 
 def main():
@@ -26,7 +54,13 @@ def main():
     parser.add_argument("--repetitions", type=int, default=1)
     args = parser.parse_args()
     revision = subprocess.check_output(
-        ["git", "rev-parse", "--verify", args.revision + "^{commit}"],
+        [
+            "git",
+            "rev-parse",
+            "--verify",
+            "--end-of-options",
+            args.revision + "^{commit}",
+        ],
         cwd=ROOT,
         text=True,
     ).strip()
@@ -39,21 +73,6 @@ def main():
     (out / "protected-before.json").write_text(
         json.dumps(protected, indent=2), encoding="utf-8"
     )
-    archive = subprocess.check_output(
-        ["git", "archive", "--format=zip", revision, "skills/dazzler-frontend"],
-        cwd=ROOT,
-    )
-    source = out / "source"
-    with zipfile.ZipFile(io.BytesIO(archive)) as z:
-        for entry in z.infolist():
-            target = (source / entry.filename).resolve()
-            if not target.is_relative_to(source.resolve()):
-                raise ValueError("Archive path outside snapshot")
-            if entry.is_dir():
-                target.mkdir(parents=True, exist_ok=True)
-            else:
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(z.read(entry))
     manifest = prepare(
         out / "trials",
         args.model,
@@ -61,7 +80,7 @@ def main():
         args.timeout,
         args.repetitions,
         suite_path=args.suite,
-        skill_source=source / "skills/dazzler-frontend",
+        freeze=lambda snapshot: freeze_revision(snapshot, revision),
         runtime_notes=args.runtime_notes.read_text(encoding="utf-8"),
         all_fonts=True,
     )

@@ -4,33 +4,24 @@ import argparse
 import json
 from pathlib import Path
 
-from compare_value import digest, inventory, run, write_manifest, trace_summary
+from compare_value import digest, inventory, run, write_manifest, read_trace
 
 
 def check_preflight(folder):
     events = folder / "events.jsonl"
-    raw = events.read_text(encoding="utf-8-sig")
-    parsed = [json.loads(line) for line in raw.splitlines() if line.strip()]
-    successes = [
-        e["item"]
-        for e in parsed
-        if e.get("type") == "item.completed"
-        and e.get("item", {}).get("type") == "command_execution"
-        and e["item"].get("exit_code") == 0
-    ]
+    summary = read_trace(folder)
     if (
-        not trace_summary(raw)["turnCompleted"]
-        or len(successes) < 2
-        or not any("READY" in e.get("aggregated_output", "") for e in successes)
+        not summary["turnCompleted"]
+        or summary["turnFailed"]
+        or summary["malformedEvents"]
+        or summary["successfulCommands"] < 2
+        or not summary["readyObserved"]
         or (folder / "probe.txt").read_text().strip() != "READY"
     ):
         raise ValueError(
             "Preflight needs successful traced write/read and actual READY file"
         )
-    if (
-        "blocked by policy"
-        in (folder / "stderr.txt").read_text(encoding="utf-8-sig").lower()
-    ):
+    if summary["executionPolicyBlocked"]:
         raise ValueError("Preflight contains a policy denial")
     return {
         "eventsSha256": digest(events),
@@ -45,6 +36,11 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--preflight", type=Path, required=True)
     p.add_argument("--limit", type=int)
+    p.add_argument(
+        "--max-trial-bytes",
+        type=int,
+        help="Stop between trials when total trial files reach this many bytes",
+    )
     args = p.parse_args()
     out = args.out.resolve()
     manifest = json.loads((out / "manifest.json").read_text())
@@ -68,7 +64,7 @@ def main():
         preflightEvidence=evidence,
     )
     write_manifest(out, manifest)
-    run(out, manifest, "codex", args.limit)
+    run(out, manifest, "codex", args.limit, args.max_trial_bytes)
 
 
 if __name__ == "__main__":

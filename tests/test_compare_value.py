@@ -2,6 +2,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location(
@@ -107,6 +108,32 @@ class ComparisonEvidenceTests(unittest.TestCase):
             [c["id"] for c in data["cases"]], ["website", "dashboard", "document"]
         )
         self.assertEqual(len(set(c["prompt"] for c in data["cases"])), 3)
+
+    def test_partial_trace_and_failed_turn(self):
+        out = study.summarize(
+            iter(
+                [
+                    "[]",
+                    '{"type":"turn.completed"}',
+                    '{"type":"turn.failed"}',
+                    '{"type":',
+                ]
+            )
+        )
+        self.assertEqual((out["events"], out["malformedEvents"]), (2, 2))
+        self.assertTrue(out["turnFailed"])
+
+    def test_trial_budget_stops_before_host_and_keeps_outputs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "trial").mkdir()
+            path = root / "trial/output"
+            path.write_bytes(b"keep")
+            manifest = {"trials": [{"folder": "trial"}]}
+            study.run(root, manifest, "no-host-needed", max_trial_bytes=4)
+            self.assertEqual(manifest["trialBytes"], 4)
+            self.assertIn("budget", manifest["stoppedReason"])
+            self.assertEqual(path.read_bytes(), b"keep")
 
 
 if __name__ == "__main__":

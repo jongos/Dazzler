@@ -1,4 +1,5 @@
 import { mediumProfile } from "./medium.mjs";
+import { projectMemory, remember, checkShape } from "./design-memory.mjs";
 import { internalPrompt } from "./internal-prompt.mjs";
 import { experience } from "./experience.mjs";
 import { editorialPlan } from "./editorial.mjs";
@@ -19,6 +20,8 @@ export const CASE_REQUIREMENTS = Object.freeze({
   density: Object.freeze(["task", "space", "access"]),
   coordinatedViews: Object.freeze(["selection", "filter", "keyboard", "narrow"]),
   operationalState: Object.freeze(["scope", "persistence", "recovery"]),
+  localization: Object.freeze(["direction", "expansion", "locale"]),
+  saveRecovery: Object.freeze(["retention", "uncertain-write", "conflict", "scope"]),
   expertSettings: Object.freeze(["defaults", "validation", "save-reset"]),
 });
 
@@ -29,6 +32,10 @@ const checks = {
     "Exercise shared stable-ID selection from both views, filtering/removal, clear selection, keyboard access and narrow-screen view switching without losing context.",
   operationalState:
     "Exercise persistent scope versus transient search, account/workspace isolation, reload/reset, stale data and applicable partial bulk failures with recovery.",
+  localization:
+    "Check mixed-direction text, translated labels, font coverage and localized values in the actual output. Preserve reading order, IDs and quantities.",
+  saveRecovery:
+    "Test retained input and truthful status on failed or ambiguous writes. Check stale revisions, safe retries and account boundaries only where supported.",
   expertSettings:
     "Verify domain labels, units, defaults, invalid and dependent values, temporary overrides versus saved settings, save failure and reset scope.",
   edgeCases:
@@ -70,9 +77,11 @@ function text(value, label, limit = 2000) {
 const featureGuides = {
   coordinatedViews: "coordinated-views.md",
   operationalState: "operational-state.md",
+  localization: "localized-recovery.md",
+  saveRecovery: "localized-recovery.md",
   expertSettings: "expert-settings.md",
 };
-function reusePlan(record) {
+function affectedDecisions(changes) {
   const impacts = {
     brand: ["type", "palette", "layout", "components"],
     audience: ["type", "palette", "layout", "components"],
@@ -84,6 +93,20 @@ function reusePlan(record) {
     layout: ["layout", "components"],
     components: ["components", "layout"],
   };
+  if (
+    !Array.isArray(changes) ||
+    changes.length > 9 ||
+    changes.some((c) => typeof c !== "string" || !Object.hasOwn(impacts, c))
+  )
+    throw Error("Invalid decision changes");
+  const affected = new Set(changes.flatMap((c) => impacts[c]));
+  return {
+    action: affected.size ? "reconsider" : "reuse",
+    keep: impacts.brand.filter((c) => !affected.has(c)),
+    reconsider: [...affected],
+  };
+}
+function reusePlan(record) {
   if (record === undefined) return { action: "inspect", keep: [] };
   object(
     record,
@@ -92,20 +115,10 @@ function reusePlan(record) {
   );
   for (const key of ["project", "currentProject", "revision", "currentRevision"])
     text(record[key], key, 256);
-  if (
-    !Array.isArray(record.changes) ||
-    record.changes.length > 9 ||
-    record.changes.some((c) => typeof c !== "string" || !Object.hasOwn(impacts, c))
-  )
-    throw Error("Invalid decision changes");
+  const reuse = affectedDecisions(record.changes);
   if (record.project !== record.currentProject || record.revision !== record.currentRevision)
     return { action: "inspect", keep: [] };
-  const affected = new Set(record.changes.flatMap((c) => impacts[c]));
-  return {
-    action: affected.size ? "reconsider" : "reuse",
-    keep: impacts.brand.filter((c) => !affected.has(c)),
-    reconsider: [...affected],
-  };
+  return reuse;
 }
 function executionPlan(task, references, readOnly, preserve) {
   const { kind, scope, features, intent } = task;
@@ -163,12 +176,11 @@ function executionPlan(task, references, readOnly, preserve) {
     readOnly,
     explore,
     initial: [...first],
-    onDemand: [...references].filter((f) => !first.has(f)),
     reuse: explore ? { action: "inspect", keep: [] } : reuse,
   };
 }
 
-export function planWorkflow(task = {}, privateInput) {
+export function planWorkflow(task = {}, privateInput, memory) {
   object(
     task,
     [
@@ -182,6 +194,7 @@ export function planWorkflow(task = {}, privateInput) {
       "delivery",
       "direction",
       "record",
+      "changes",
       "creative",
       "editorial",
     ],
@@ -192,15 +205,16 @@ export function planWorkflow(task = {}, privateInput) {
     framework = "none",
     scope = "substantial",
     intent = "auto",
-    features = [],
+    features: requestedFeatures = [],
   } = task;
+  const features = Array.isArray(requestedFeatures) ? [...requestedFeatures] : requestedFeatures;
   if (!["interface", "document", "slides", "chart", "illustration"].includes(kind))
     throw Error("Unsupported task kind");
   if (!["none", "react", "vue", "other"].includes(framework)) throw Error("Unsupported framework");
   if (!["small", "substantial"].includes(scope)) throw Error("Unsupported scope");
   if (
     !Array.isArray(features) ||
-    features.length > 8 ||
+    features.length > 10 ||
     new Set(features).size !== features.length ||
     features.some(
       (f) =>
@@ -212,6 +226,8 @@ export function planWorkflow(task = {}, privateInput) {
           "editable",
           "coordinatedViews",
           "operationalState",
+          "localization",
+          "saveRecovery",
           "expertSettings",
         ].includes(f),
     )
@@ -221,6 +237,9 @@ export function planWorkflow(task = {}, privateInput) {
     throw Error("Invalid delivery");
   if (task.direction !== undefined && !["new", "existing"].includes(task.direction))
     throw Error("Invalid direction");
+  if (task.changes !== undefined && task.record !== undefined)
+    throw Error("Supply changes on the explicit decision record");
+  const changes = task.record?.changes ?? task.changes;
   const refinement = resolveRefinement({ intent });
   const compositionSupported = ["interface", "document", "slides"].includes(kind);
   if (!compositionSupported && task.composition !== undefined)
@@ -281,6 +300,8 @@ export function planWorkflow(task = {}, privateInput) {
     ["compact", "layout", "adapt", "audit"].includes(intent)
   )
     ids.add("density");
+  if (Array.isArray(changes) && changes.includes("language") && !features.includes("localization"))
+    features.push("localization");
   for (const feature of features) {
     const reference = featureGuides[feature];
     if (reference) references.add(reference);
@@ -337,10 +358,12 @@ export function planWorkflow(task = {}, privateInput) {
     ...(task.delivery !== undefined ? { delivery: task.delivery } : {}),
     ...(task.editorial !== undefined ? { editorial: structuredClone(task.editorial) } : {}),
     ...(task.creative !== undefined ? { creative: structuredClone(task.creative) } : {}),
+    ...(task.changes !== undefined ? { changes: structuredClone(task.changes) } : {}),
     ...(task.record !== undefined ? { record: structuredClone(task.record) } : {}),
     ...(task.direction !== undefined ? { direction: task.direction } : {}),
   };
   if (scope === "substantial" && kind === "interface") references.add("ui-copy.md");
+  if (continuing && scope === "substantial") references.add("execution-levels.md");
   const effective = continuing ? { ...normalized, direction: "existing" } : normalized;
   const execution = executionPlan(
     effective,
@@ -348,9 +371,22 @@ export function planWorkflow(task = {}, privateInput) {
     refinement.readOnly,
     scope === "small" || refinement.readOnly || continuing,
   );
+  // A local match is advisory. Only the host can compare the current brief
+  // with the approved authority. Explicit records always take precedence.
+  const match = !task.record && continuing && !refinement.readOnly && memory?.matches?.(normalized);
+  if (task.changes !== undefined) {
+    const affected = affectedDecisions(task.changes);
+    if (match) execution.reuse = affected;
+  }
+  if (match)
+    execution.continuity =
+      "Recheck the matching design source and current constraints before reusing approved choices.";
+
   const mode = refinement.readOnly
     ? "audit"
-    : continuing || (composition?.status === "preserve" && task.direction !== "new")
+    : scope === "small" ||
+        continuing ||
+        (composition?.status === "preserve" && task.direction !== "new")
       ? "existing"
       : task.direction === "new" || execution.explore
         ? "new"
@@ -376,7 +412,12 @@ export function planWorkflow(task = {}, privateInput) {
     if (editorial.display?.rows.length) ids.add("data");
   }
   // Bind private proposals only after validating the shared editorial source.
-  const prepared = internalPrompt(privateInput, mode, { ...normalized, editorial });
+  const prepared = internalPrompt(
+    privateInput,
+    mode,
+    { ...normalized, editorial },
+    execution.explore ? memory : undefined,
+  );
   Object.defineProperty(execution, "internalPrompt", { value: prepared });
   const profile = mediumProfile(kind);
   if (profile && scope === "substantial") {
@@ -385,15 +426,32 @@ export function planWorkflow(task = {}, privateInput) {
   }
   const creative =
     task.creative !== undefined || (composition?.alternatives.length && execution.explore)
-      ? direct(effective, composition, density, refinement.readOnly)
+      ? direct(
+          effective,
+          composition,
+          density,
+          refinement.readOnly,
+          execution.explore ? memory : undefined,
+        )
       : undefined;
+  // Scope and task determine the obligation, even before candidate descriptions exist.
+  const pair = execution.explore && (task.direction === "new" || !!creative?.candidates.length);
+  const preserve = scope === "small" || continuing;
+  execution.review = {
+    previewFiles: pair ? 2 : 1,
+    finalFiles: 1,
+    distinction: preserve ? "preserve" : "evaluate",
+    checks: [...ids],
+    requiredCases: Object.fromEntries(
+      [...ids].filter((id) => CASE_REQUIREMENTS[id]).map((id) => [id, [...CASE_REQUIREMENTS[id]]]),
+    ),
+  };
   if (scope === "substantial" && kind === "interface") {
     execution.copyReview =
       "Compare what users read before acting. Remove only authorized repetition. Preserve consequences and recovery. Check the revised view and task.";
-    execution.verification =
-      execution.explore && (task.direction === "new" || creative?.status === "preview")
-        ? "Check the standalone HTML pair with studio-check.mjs --original A.html B.html --save views. Use --locked first when constrained. Inspect any treatmentTrial at both widths. Resolve findings before preference. Run studio-check.mjs final.html --save final-views after edits. For other targets compare host renders."
-        : "Check the current render with studio-check.mjs for standalone HTML or the host renderer. Report missing checks.";
+    execution.verification = pair
+      ? "Check the standalone HTML pair with studio-check.mjs --original A.html B.html --save views. Use --locked first when constrained. Inspect any treatmentTrial at both widths. Resolve findings before preference. Run studio-check.mjs final.html --save final-views after edits. For other targets compare host renders."
+      : "Check the current render with studio-check.mjs for standalone HTML or the host renderer. Report missing checks.";
   }
   if (creative?.candidates.length) {
     references.add("creative.md");
@@ -411,6 +469,22 @@ export function planWorkflow(task = {}, privateInput) {
     );
     execution.selection = creative.status;
   }
+  execution.onDemand = [...references].filter((f) => !execution.initial.includes(f));
+  execution.next = refinement.readOnly
+    ? "Record findings without edits."
+    : creative?.status === "preferred"
+      ? "Refine the preferred opening, then recheck the final render."
+      : ["revise", "tie", "interpret"].includes(creative?.status)
+        ? creative.reason || creative.next || "Resolve the direction before selection."
+        : pair
+          ? "Render both openings with identical facts. Reject the interchangeable or illegible option."
+          : "Build the scoped result and verify affected states.";
+  if (pair && kind !== "interface")
+    execution.verification +=
+      " Compare two openings in the target medium. For trusted standalone HTML use studio-check.mjs --original with both previews and check the final file separately.";
+  if (!execution.verification)
+    execution.verification =
+      "Check the affected content, layout, neighbors and behavior on the current revision.";
   return {
     schemaVersion: 1,
     ...(creative ? { creative } : {}),
@@ -436,12 +510,17 @@ export function planWorkflow(task = {}, privateInput) {
         ? "Report findings with locations and evidence; do not apply changes"
         : "Implement a focused slice, render representative content, repair observed problems and recheck affected views and neighbors at the final revision",
     ],
-    checks: [...ids].map((id) => ({
+    checks: execution.review.checks.map((id) => ({
       id,
       ruleId: ruleIdFor(id),
-      instruction: checks[id],
+      instruction:
+        id === "distinction" && preserve
+          ? "Compare the affected area to the approved baseline. Check the requested change, preserved layout and nearby behavior. Report drift."
+          : checks[id],
       status: "not-run",
-      ...(CASE_REQUIREMENTS[id] ? { requiredCases: [...CASE_REQUIREMENTS[id]] } : {}),
+      ...(execution.review.requiredCases[id]
+        ? { requiredCases: execution.review.requiredCases[id] }
+        : {}),
     })),
     limits:
       "A plan is not execution. Small scopes still require checks for any affected behavior. Add relevant features or use substantial scope when uncertain.",
@@ -449,6 +528,9 @@ export function planWorkflow(task = {}, privateInput) {
 }
 
 export function assessEvidence(input) {
+  return assess(input, planWorkflow(input?.task));
+}
+function assess(input, plan) {
   object(
     input,
     ["task", "target", "revision", "observations", "reviewObservations"],
@@ -456,7 +538,6 @@ export function assessEvidence(input) {
   );
   const target = text(input.target, "target"),
     revision = text(input.revision, "revision");
-  const plan = planWorkflow(input.task);
   if (!Array.isArray(input.observations) || input.observations.length > 32)
     throw Error("Invalid observations");
   const byId = new Map();
@@ -540,7 +621,9 @@ export function assessEvidence(input) {
     if (observation.status === "pass" && CASE_REQUIREMENTS[observation.id]) {
       const cases = observation.cases ?? [];
       if (
-        !cases.some((c) => c.status === "pass") ||
+        !cases.some(
+          (c) => c.status === "pass" && CASE_REQUIREMENTS[observation.id].includes(c.name),
+        ) ||
         cases.some((c) => ["fail", "not-run"].includes(c.status)) ||
         CASE_REQUIREMENTS[observation.id].some((name) => !cases.some((c) => c.name === name))
       )
@@ -551,26 +634,34 @@ export function assessEvidence(input) {
     if (observation.designReview !== undefined) {
       if (observation.id !== "distinction") throw Error("Design review belongs to distinction");
       const review = observation.designReview;
-      object(
-        review,
-        ["voice", "promptFit", "definingMove", "supportingChoices", "restraint", "verdict"],
-        "design review",
-      );
-      for (const field of ["voice", "promptFit", "definingMove", "restraint"])
-        text(review[field], "design review " + field);
-      if (
-        !Array.isArray(review.supportingChoices) ||
-        review.supportingChoices.length < 1 ||
-        review.supportingChoices.length > 8
-      )
-        throw Error("Describe supporting design choices");
-      review.supportingChoices.forEach((value) => text(value, "supporting choice"));
-      if (!["distinctive", "generic", "incoherent"].includes(review.verdict))
-        throw Error("Invalid design verdict");
-      if (observation.status === "pass" && review.verdict !== "distinctive")
-        throw Error(
-          "Generic or incoherent output cannot pass distinction; revise and render again",
+      if (review?.verdict === "preserved") {
+        if (plan.execution.review.distinction !== "preserve" || observation.status !== "pass")
+          throw Error("Preservation evidence requires a scoped change or existing design");
+        object(review, ["verdict", "change", "unchanged"], "preservation review");
+        text(review.change, "requested change");
+        text(review.unchanged, "baseline comparison");
+      } else {
+        object(
+          review,
+          ["voice", "promptFit", "definingMove", "supportingChoices", "restraint", "verdict"],
+          "design review",
         );
+        for (const field of ["voice", "promptFit", "definingMove", "restraint"])
+          text(review[field], "design review " + field);
+        if (
+          !Array.isArray(review.supportingChoices) ||
+          review.supportingChoices.length < 1 ||
+          review.supportingChoices.length > 8
+        )
+          throw Error("Describe supporting design choices");
+        review.supportingChoices.forEach((value) => text(value, "supporting choice"));
+        if (!["distinctive", "generic", "incoherent"].includes(review.verdict))
+          throw Error("Invalid design verdict");
+        if (observation.status === "pass" && review.verdict !== "distinctive")
+          throw Error(
+            "Generic or incoherent output cannot pass distinction; revise and render again",
+          );
+      }
     }
     if (
       observation.id === "distinction" &&
@@ -616,21 +707,48 @@ export function assessEvidence(input) {
       "Coverage of supplied observations only. References, freshness and claimed outcomes are not independently verified; this is not a quality score, accessibility certification or release approval.",
   };
 }
+// I/O lives at the host boundary. Plain planWorkflow and assessEvidence stay pure.
+export async function assessProject(input, directory = process.cwd()) {
+  const { finalShape, ...evidence } = input;
+  const plan = planWorkflow(evidence.task, undefined, await projectMemory(directory));
+  const report = assess(evidence, plan);
+  const saved = await remember(directory, report, plan, finalShape);
+  if (saved !== "skipped") report.memory = saved;
+  return report;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href)
   await cli(
-    "workflow.mjs plan|start|assess|verify INPUT.json",
+    "workflow.mjs plan|start|assess|verify|check-shape INPUT.json",
     {},
     async (_v, args) => {
-      if (!["plan", "start", "assess", "verify"].includes(args[0]) || !args[1])
-        throw Error("Use plan, start, verify or assess with an input file");
+      if (!["plan", "start", "assess", "verify", "check-shape"].includes(args[0]) || !args[1])
+        throw Error("Use plan, start, verify, check-shape or assess with an input file");
       const input = await readJSON(args[1]);
+      if (args[0] === "assess") {
+        console.log(JSON.stringify(await assessProject(input), null, 2));
+        return;
+      }
+      const memory = await projectMemory();
+      if (args[0] === "check-shape") {
+        object(input, ["task", "finalShape"], "rendered structure");
+        const plan = planWorkflow(input.task);
+        console.log(
+          JSON.stringify(
+            plan.execution.explore
+              ? checkShape(memory, plan.task, input.finalShape)
+              : { status: "preserve", verified: false },
+          ),
+        );
+        return;
+      }
       if (args[0] === "verify") {
         object(input, ["task", "files", "pages"], "HTML verification");
-        const plan = planWorkflow(input.task);
-        const pair = !!plan.creative?.candidates.length;
+        const plan = planWorkflow(input.task, undefined, memory);
+        const pair = plan.execution.review.previewFiles === 2;
         if (
           !Array.isArray(input.files) ||
-          input.files.length !== (pair ? 2 : 1) ||
+          input.files.length !== plan.execution.review.previewFiles ||
           !input.files.every((f) => typeof f === "string" && /\.html?$/i.test(f))
         )
           throw Error(pair ? "Provide both HTML previews" : "Provide one HTML file");
@@ -640,24 +758,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
           : await proof(input.files[0], input.pages);
         const blocked =
           !["compare", "visual-review-required"].includes(result.status) ||
-          plan.creative?.status === "revise";
+          ["revise", "interpret", "tie"].includes(plan.creative?.status);
         console.log(
           JSON.stringify({ status: blocked ? "hold" : "review", verified: false, result }),
         );
         if (blocked) process.exitCode = 1;
         return;
       }
-      console.log(
-        JSON.stringify(
-          args[0] === "start"
-            ? planWorkflow(input).execution
-            : args[0] === "plan"
-              ? planWorkflow(input)
-              : assessEvidence(input),
-          null,
-          2,
-        ),
-      );
+      const plan = planWorkflow(input, undefined, memory);
+      console.log(JSON.stringify(args[0] === "start" ? plan.execution : plan, null, 2));
     },
     2,
   );

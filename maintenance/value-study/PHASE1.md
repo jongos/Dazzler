@@ -53,6 +53,14 @@ Create neutral A/B review copies after eligibility checks, with a randomized map
 
 Compare collection structure and page roles, not just accent colors. Check that intentional brand consistency is not penalized as repetition. A critical content or functional defect blocks a quality win. Eight pairs are exploratory: report each pair, category results, failures, time and token usage rather than claiming population-level superiority or a validated 65% win rate.
 
+## Storage and progress
+
+Preparation retains a single frozen skill under the trial directory and separately stages the identical fonts available to each arm. Keep the source revision, inventories, runtime notes, suite, prompts, traces, failures, outputs and review records together locally. Never remove attempts to improve a result. No automatic cleanup runs.
+
+Use `--max-trial-bytes N` with either runner to stop **between** attempts when their combined logical file size reaches N. This includes trial inputs and logs. Shared assets and manifests are separate. A running attempt can exceed the limit. Review the recorded stop reason before resuming. Retained trials count toward the next check.
+
+Progress pairs eligible arms by brief and repetition. Finalized trials reuse the recorded event count and last event. An incomplete line is tolerated during observation. A failed turn or malformed trace prevents review eligibility. A ready pair still needs independent assessment.
+
 ## Preservation
 
 No canonical design rules, templates or thumbnails are changed by this pilot. Compare the recorded skill and gallery inventories before and after work. Keep all probe files and trial outputs outside the gallery. No commit, push, release or installation is part of this phase.

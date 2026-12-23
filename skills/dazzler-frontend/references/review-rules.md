@@ -61,7 +61,7 @@ Neither helper opens evidence files, verifies truth, certifies accessibility nor
 
 ## Task-Specific Review IDs
 
-DZ-016: density (judgment). DZ-017: coordinatedViews (evidence). DZ-018: operationalState (evidence). DZ-019: expertSettings (evidence). These append to the existing registry without renumbering it. Density is not an accessibility standard or a universal compactness target.
+DZ-016: density (judgment). DZ-017: coordinatedViews (evidence). DZ-018: operationalState (evidence). DZ-019: expertSettings (evidence). DZ-020: localization (evidence). DZ-021: saveRecovery (evidence). These append to the existing registry without renumbering it. Density is not an accessibility standard or a universal compactness target.
 
 ## Notes and Sources
 

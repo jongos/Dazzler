@@ -232,13 +232,13 @@ function shortlist(pool, task, brief, free) {
 }
 
 const retry = () => ({ status: "regenerate" });
-export function internalPrompt(input, mode, context = {}) {
-  const result = select(input, mode, context);
+export function internalPrompt(input, mode, context = {}, memory) {
+  const result = select(input, mode, context, memory);
   // Accidental serialization of the private result must not expose the brief or outcome.
   Object.defineProperty(result, "toJSON", { value: () => undefined });
   return result;
 }
-function select(input, mode, context) {
+function select(input, mode, context, memory) {
   if (!["new", "existing", "audit", "inspect"].includes(mode)) throw Error("Invalid design mode");
   const target = mode === "new" ? budget(context) : 0;
   const profile = mediumProfile(context.kind);
@@ -401,7 +401,14 @@ function select(input, mode, context) {
   const ranked = guides
     .map((g) => {
       const peers = guides.filter((h) => h !== g).map((h) => distance(g.shape, h.shape));
-      const nearest = Math.min(...[obvious, ...previous].map((h) => distance(g.shape, h)));
+      const nearest = Math.min(
+        ...[obvious, ...previous].map((h) => distance(g.shape, h)),
+        memory?.distance?.(
+          context,
+          axes.map((k) => g.shape[k]),
+          axes.map((k) => free.includes(k)),
+        ) ?? Infinity,
+      );
       return {
         id: g.id,
         fit: trio?.find((c) => c.id === g.id)?.strong ?? 0,

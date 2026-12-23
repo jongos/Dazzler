@@ -40,7 +40,7 @@ function asset(content, activity, lead) {
     return "Derive an original motif from a subject detail. Omit it if it competes with navigation.";
   return "Lead with text and hierarchy. Add an annotated figure only to explain a difficult relationship.";
 }
-export function direct(task, composition, density, readOnly) {
+export function direct(task, composition, density, readOnly, memory) {
   const input = task.creative === undefined ? {} : task.creative;
   if (
     !input ||
@@ -128,8 +128,11 @@ export function direct(task, composition, density, readOnly) {
       "Trace a single change through its effects in order.",
     ],
   };
+  const familiar = (shape) =>
+    history.some((previous) => match(shape, previous) >= 2) || !!memory?.repeats?.(task, shape);
   const candidates = composition.alternatives.map(({ id, relationship }, i) => {
     const shape = shapes[id];
+    const repeat = familiar(shape);
     const focus =
       composition.contract.tasks.find((t) => t.priority === "primary")?.goal ?? activity;
     return {
@@ -141,10 +144,10 @@ export function direct(task, composition, density, readOnly) {
       asset: asset(content, activity, shape[0]),
       treatment: emphasis[activity][i],
       opening: alternatives[activity][i],
-      challenge: history.some((previous) => match(shape, previous) >= 2)
+      challenge: repeat
         ? "Rebuild the opening around a different content relationship unless consistency is required."
         : "Check whether the opening still makes sense if the subject changes.",
-      repeat: history.some((previous) => match(shape, previous) >= 2),
+      repeat,
     };
   });
   const plan = {
@@ -204,7 +207,7 @@ export function direct(task, composition, density, readOnly) {
   const rank = (x) => ["weak", "adequate", "strong"].indexOf(x);
   const key = order.find((k) => viable.length === 2 && viable[0][k] !== viable[1][k]);
   if (key) viable.sort((a, b) => rank(b[key]) - rank(a[key]));
-  const repeated = (r) => history.some((h) => match(h, r.shape) >= 2);
+  const repeated = (r) => familiar(r.shape);
   if (!key && viable.length === 2) {
     if (repeated(viable[0]) === repeated(viable[1]))
       return {

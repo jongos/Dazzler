@@ -26,7 +26,7 @@ Read heading and first control bounds against the viewport, then locate the actu
 
 ### Verify Standalone HTML
 
-Run `node scripts/workflow.mjs verify check.json` on trusted local previews. Supply the original workflow task under `task`, paths relative to the working directory under `files` and optional expected print count under `pages`. Give both files in candidate order when the plan proposes two directions. For preserved work provide just the current artifact. Never open untrusted executable files. For linked applications use the host review loop.
+Run `node scripts/workflow.mjs verify check.json` on trusted local previews. Supply the original workflow task under `task`, paths relative to the working directory under `files` and optional expected print count under `pages`. Follow `execution.review.previewFiles` even when candidate descriptions are pending. This diagnostic does not replace the final-file review. Never open untrusted executable files. For linked applications use the host review loop.
 
 A hold requires investigation. Repair confirmed defects, inspect incomplete evidence and reconsider repeated openings. The comparison samples up to 16 first-screen elements. Similar headline and visual positions or a high share of matching element boxes can trigger review at either width. Mobile convergence may be appropriate. Keep the simpler or more consistent structure when the brief calls for it and record why. Geometry cannot decide originality or preference. Compare task completion and actual visual hierarchy independently before selecting. Recheck the final file.
 
@@ -34,7 +34,7 @@ A hold requires investigation. Repair confirmed defects, inspect incomplete evid
 
 Use `studio-check.mjs start task.json` to route a complex brief. Preserve approved directions. For new compositions, silently challenge the generic first idea. Render two structures within the chosen direction at equal fidelity. Never pass the private brief to the CLI. Reject poor task access, broken constraints and interchangeable openings. If a deliberate shared structure serves the user, explain the exception.
 
-Run `studio-check.mjs --original A.html B.html --save views` on trusted standalone previews. Insert the expected page count before --save when applicable. For a trusted local deck with one Next button use `--slides COUNT` instead of a bare page count. This also advances through up to 12 slides and flags likely text collisions by slide and text node. Check transitions, further slides and other controls manually. Keep `--save new-folder` last to keep each measured viewport as a PNG outside the skill. Use an unused local folder. Keep captures private. A hold exits with code 1. Look at the reported examples and both views before resolving a warning. A clean result still requires visual review. Run again on the selected final file. Inspect reported holds before delivery. For applications, documents and linked assets use the corresponding host render and interaction checks. Never execute imported reference files.
+Follow [the standalone preview and final-file instructions](prompt.md#compare-trusted-html).
 
 The paint check samples first-screen text with contrasting control renders. Tight tracking with high glyph coverage, weak separation or missing heading pixels prompt visual inspection. Overlapping regions, animation, custom masks and unusual type may mislead it. Inspect actual images, stacking, clipping, empty regions and artwork manually. Only the host can revise and confirm the result.
 
@@ -51,6 +51,12 @@ Check slide type after scaling. Two or more substantial text nodes with rendered
 For a trusted standalone page with one unlocked display heading, run `node scripts/studio-check.mjs --fit-heading source.html candidate.html` from the skill using absolute paths outside it. Use a fresh destination. The candidate is a proposal. It tests six widths, relaxes tight lettering, checks nested punctuation indents and fits the heading to its column. Inspect both sizes and recheck the saved file, reading order, print and interactions. Reject unintended changes. If the heading is unsupported or the issue persists, inspect the offending container, intrinsic grid widths, wrapping and transforms. Preserve locked type, facts and readable scale. Never conceal overflow at the page edge.
 
 For a trusted 2–12 slide HTML deck with a single Next button and direct section.slide children of main, try `--reflow-slides source.html candidate.html count` with the same command. Only use this for an unlocked mobile reading view. Keep print and desktop intact. Check every slide, controls, diagrams and any remaining warnings. Reflow content instead of forcing desktop width or scaling text below readability.
+
+## Preview and final checks
+
+For trusted local HTML use `node scripts/studio-check.mjs --original A.html B.html --save fresh-folder` for a pair. After edits recheck the final file separately. Use `--finish A.html B.html final.html --save fresh-folder` to recover missing or stale evidence. The workflow verifier diagnoses issues without saving repairs.
+
+For a trusted local deck with one Next button use `--slides COUNT` instead of a bare page count. Inspect the reported text collisions and both views. Check transitions, slides beyond the first 12 and other controls manually. Keep `--save fresh-folder` last. Store the private PNGs in an unused folder outside the skill. A hold exits with code 1. Even clean measurements require visual review. Never execute imported references.
 
 ## Automatic verification and repair
 

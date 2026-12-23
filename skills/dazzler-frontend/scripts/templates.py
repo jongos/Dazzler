@@ -11,6 +11,15 @@ ROOT = Path(__file__).resolve().parents[1] / "assets/templates"
 
 
 def catalog():
+    if not (ROOT / "catalog.json").is_file():
+        profile = ROOT.parents[1] / "references/package-profile.json"
+        if (
+            profile.is_file()
+            and json.loads(profile.read_text(encoding="utf-8")).get("profile") == "core"
+        ):
+            raise ValueError(
+                "Dazzler Core excludes examples. Use the matching standard dazzler-codex.zip for template exports."
+            )
     return json.loads((ROOT / "catalog.json").read_text(encoding="utf-8"))
 
 

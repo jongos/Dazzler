@@ -64,6 +64,32 @@ class ProgressTests(unittest.TestCase):
             (root / "manifest.json").write_text(json.dumps({"trials": trials}))
             self.assertEqual(snapshot(root)["agentReviewedPairs"], 1)
 
+    def test_repeats_are_separate_and_duplicate_arms_never_count(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            trials = [
+                dict(
+                    id="x",
+                    repetition=i,
+                    arm=a,
+                    folder=a,
+                    status="completed",
+                    eligibleForReview=True,
+                    events=3,
+                )
+                for i in (1, 2, 3)
+                for a in ("baseline", "dazzler")
+            ]
+            trials[-1]["arm"] = "baseline"
+            (root / "manifest.json").write_text(json.dumps({"trials": trials}))
+            out = snapshot(root)
+            self.assertEqual(out["readyPairs"], 2)
+            self.assertEqual(out["trials"][0]["events"], 3)
+            (root / "manifest.json").write_text(
+                json.dumps({"trials": trials, "invalidated": "changed"})
+            )
+            self.assertEqual(snapshot(root)["readyPairs"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

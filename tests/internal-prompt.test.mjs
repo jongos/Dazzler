@@ -2,54 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { planWorkflow } from "../skills/dazzler-frontend/scripts/workflow.mjs";
 
-const brief = {
-  request: "Private marker: present a tide survey",
-  task: "Locate a station",
-  audience: "Students",
-  constraints: ["Preserve names"],
-};
-const make = (id, values, opening, organization, art, adapt) => ({
-  id,
-  shape: Object.fromEntries(
-    ["lead", "structure", "journey", "material", "rhythm"].map((k, i) => [k, values[i]]),
-  ),
-  opening,
-  organization,
-  art,
-  adapt,
-  anchor: "tide",
-  checks: [true],
-  usable: true,
-});
-function fresh() {
-  const options = [
-    make(
-      "a",
-      ["scene", "list", "browse", "image", "even"],
-      "tide photograph",
-      "Browse the names by area",
-      "Shoreline panorama",
-      "Stack locations",
-    ),
-    make(
-      "b",
-      ["question", "cycle", "predict", "drawing", "paced"],
-      "When does the tide turn?",
-      "Trace the daily phases",
-      "Circular clock in ink",
-      "Switch to hourly bands",
-    ),
-    make(
-      "c",
-      ["reading", "transect", "locate", "chart", "layered"],
-      "Mark tide height",
-      "Follow depth across stations",
-      "Plot a submerged section",
-      "Reveal vertical slices",
-    ),
-  ];
-  return { ...brief, options, default: { ...options[0].shape, lead: "question" } };
-}
+import { fresh, brief } from "./fixtures/private-direction.mjs";
 const run = (input, task = { direction: "new" }) =>
   planWorkflow(task, input).execution.internalPrompt;
 test("Host supplies three new guidelines, nearest precedent dominates, order is irrelevant", () => {

@@ -8,4 +8,6 @@ Plan relevant cases before implementation and test the actual artifact before fi
 - Controls: keyboard and visible focus, empty/no-result/loading/error states, disabled/completed controls, repeated actions, invalid input, recovery and retained data. Test only states the artifact actually implements; disclose simulated behavior.
 - Documents/slides: all rendered pages, longer copy and extra rows in a test copy, page breaks, repeated headers, grayscale/print readability where relevant and font substitution.
 
+For translated content, mixed scripts, drafts or interrupted writes, use [localization and recovery](localized-recovery.md). Check the affected states even on small edits.
+
 Record tested cases, evidence and results. Explain exclusions briefly. A missing runtime or untested state is unverified, never a pass. Repair observed failures and rerender. Do not claim exhaustive coverage or accessibility certification. If verification is unavailable, identify the limitation with the deliverable.

@@ -7,6 +7,7 @@ This is a descriptive pilot, not a causal or population-level quality estimate.
 import argparse
 import hashlib
 import json
+import io
 from pathlib import Path
 import shutil
 import subprocess
@@ -18,7 +19,11 @@ SKILL = ROOT / "skills/dazzler-frontend"
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    value = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(262144), b""):
+            value.update(chunk)
+    return value.hexdigest()
 
 
 def inventory(root):
@@ -59,35 +64,102 @@ def validate_suite(suite):
         raise ValueError("Suite needs cases")
 
 
-def trace_summary(raw, stderr=""):
-    events = []
-    for line in raw.splitlines():
-        try:
-            events.append(json.loads(line))
-        except ValueError:
+def summarize(lines, errors=()):
+    """Read a live or completed trace once, retaining only review evidence."""
+    result = dict(
+        events=0,
+        malformedEvents=0,
+        lastEvent=None,
+        lastItem=None,
+        turnCompleted=False,
+        turnFailed=False,
+        successfulCommands=0,
+        readyObserved=False,
+        skillReadEvents=[],
+        usage=None,
+    )
+    for line in lines:
+        if not line.strip():
             continue
-    completed = any(e.get("type") == "turn.completed" for e in events)
-    reads = []
-    for event in events:
-        item = event.get("item", {})
+        try:
+            event = json.loads(line)
+        except ValueError:
+            event = None
         if (
-            event.get("type") == "item.completed"
+            not isinstance(event, dict)
+            or not isinstance(event.get("type"), str)
+            or not isinstance(event.get("item", {}), dict)
+        ):
+            result["malformedEvents"] += 1
+            continue
+        kind = event["type"]
+        item = event.get("item", {})
+        result.update(
+            events=result["events"] + 1, lastEvent=kind, lastItem=item.get("type")
+        )
+        if kind == "turn.completed":
+            result.update(turnCompleted=True, usage=event.get("usage"))
+        elif kind == "turn.failed":
+            result["turnFailed"] = True
+        elif (
+            kind == "item.completed"
             and item.get("type") == "command_execution"
             and item.get("exit_code") == 0
         ):
-            output = item.get("aggregated_output", "")
-            if "# Dazzler Frontend" in output and "name: dazzler-frontend" in output:
-                reads.append(item.get("id"))
-    usage = next(
-        (e.get("usage") for e in reversed(events) if e.get("type") == "turn.completed"),
-        None,
+            result["successfulCommands"] += 1
+            output = item.get("aggregated_output")
+            if isinstance(output, str):
+                if "READY" in output.splitlines():
+                    result["readyObserved"] = True
+                if (
+                    "# Dazzler Frontend" in output
+                    and "name: dazzler-frontend" in output
+                ):
+                    result["skillReadEvents"].append(item.get("id"))
+    result["executionPolicyBlocked"] = any(
+        "blocked by policy" in line.lower() for line in errors
     )
-    return {
-        "turnCompleted": completed,
-        "skillReadEvents": reads,
-        "usage": usage,
-        "executionPolicyBlocked": "blocked by policy" in stderr.lower(),
-    }
+    return result
+
+
+def trace_summary(raw, stderr=""):
+    return summarize(io.StringIO(raw), io.StringIO(stderr))
+
+
+def read_trace(folder):
+    with (folder / "events.jsonl").open(
+        encoding="utf-8-sig", errors="replace"
+    ) as events, (folder / "stderr.txt").open(
+        encoding="utf-8-sig", errors="replace"
+    ) as errors:
+        return summarize(events, errors)
+
+
+def evidence_size(folder):
+    """Logical trial bytes, including traces. Never follow trial links."""
+    total = 0
+    for path in folder.rglob("*"):
+        if path.is_symlink() or getattr(path, "is_junction", lambda: False)():
+            raise ValueError("Unexpected link in comparison evidence")
+        if path.is_file():
+            total += path.stat().st_size
+    return total
+
+
+def check_budget(out, manifest, budget):
+    if budget is not None and budget < 1:
+        raise ValueError("Trial byte budget must be positive")
+    total = sum(evidence_size(out / trial["folder"]) for trial in manifest["trials"])
+    manifest.update(trialBytes=total, maxTrialBytes=budget)
+    if manifest.get("stoppedReason", "").startswith("Trial byte budget reached"):
+        manifest.pop("stoppedReason")
+    if budget is not None and total >= budget:
+        manifest["stoppedReason"] = (
+            "Trial byte budget reached. Preserve attempts and review storage before resuming."
+        )
+        write_manifest(out, manifest)
+        return False
+    return True
 
 
 def prepare(
@@ -99,6 +171,7 @@ def prepare(
     *,
     suite_path=None,
     skill_source=None,
+    freeze=None,
     runtime_notes="",
     all_fonts=False,
 ):
@@ -120,13 +193,16 @@ def prepare(
     out.mkdir(parents=True, exist_ok=False)
     # A single frozen skill copy, never a live mutable source during the experiment.
     snapshot = out / "skill/dazzler-frontend"
-    shutil.copytree(
-        skill_source, snapshot, ignore=shutil.ignore_patterns("__pycache__")
-    )
+    if freeze is None:
+        shutil.copytree(
+            skill_source, snapshot, ignore=shutil.ignore_patterns("__pycache__")
+        )
+    else:
+        freeze(snapshot)
     skill_hashes = inventory(snapshot)
     shared_fonts = out / "shared-fonts"
     if all_fonts:
-        shutil.copytree(skill_source / "assets/fonts", shared_fonts)
+        shutil.copytree(snapshot / "assets/fonts", shared_fonts)
     (out / "skill-inventory.json").write_text(
         json.dumps(skill_hashes, indent=2) + "\n", encoding="utf-8"
     )
@@ -166,7 +242,7 @@ def prepare(
                 folder.mkdir()
                 for family in ([] if all_fonts else ["inter", "eb-garamond"]):
                     shutil.copytree(
-                        skill_source / "assets/fonts" / family,
+                        snapshot / "assets/fonts" / family,
                         folder / "fonts" / family,
                     )
                 shared = (
@@ -242,13 +318,22 @@ def write_manifest(out, manifest):
     temporary.replace(out / "manifest.json")
 
 
-def run(out, manifest, codex, limit=None):
+def run(out, manifest, codex, limit=None, max_trial_bytes=None):
     if manifest.get("generationGate", "").startswith("blocked"):
         raise ValueError(
             "Generation blocked: record a successful authorized host preflight first"
         )
     if limit is not None and not 1 <= limit <= len(manifest["trials"]):
         raise ValueError("Trial limit is outside the prepared range")
+    budget = (
+        max_trial_bytes
+        if max_trial_bytes is not None
+        else manifest.get("maxTrialBytes")
+    )
+    if manifest.get("invalidated"):
+        raise ValueError("Cannot resume an invalidated comparison")
+    if not check_budget(out, manifest, budget):
+        return
     executable = shutil.which(codex)
     if not executable:
         raise ValueError("Codex CLI unavailable")
@@ -258,7 +343,11 @@ def run(out, manifest, codex, limit=None):
     for trial in manifest["trials"][:limit]:
         if trial["status"] != "not-run":
             continue
+        if budget is not None and manifest["trialBytes"] >= budget:
+            check_budget(out, manifest, budget)
+            break
         folder = out / trial["folder"]
+        previous_bytes = evidence_size(folder)
         if digest(folder / "prompt.txt") != trial["promptSha256"]:
             raise ValueError("Trial prompt changed after preparation")
         automatic_review = manifest.get("hostApprovalMode") == "automatic-review"
@@ -320,12 +409,9 @@ def run(out, manifest, codex, limit=None):
         trial["seconds"] = round(time.monotonic() - start, 3)
         trial["finishedAt"] = datetime.now(timezone.utc).isoformat()
         trial["generationStage"] = "finished"
-        trial.update(
-            trace_summary(
-                (folder / "events.jsonl").read_text(encoding="utf-8", errors="replace"),
-                (folder / "stderr.txt").read_text(encoding="utf-8", errors="replace"),
-            )
-        )
+        trial["evidenceBytes"] = evidence_size(folder)
+        manifest["trialBytes"] += trial["evidenceBytes"] - previous_bytes
+        trial.update(read_trace(folder))
         if trial["executionPolicyBlocked"]:
             trial["status"] = "host-policy-blocked"
         trial["artifactPresent"] = all(
@@ -338,6 +424,8 @@ def run(out, manifest, codex, limit=None):
         trial["eligibleForReview"] = (
             trial["status"] == "completed"
             and trial["turnCompleted"]
+            and not trial["turnFailed"]
+            and not trial["malformedEvents"]
             and trial["artifactPresent"]
             and (
                 bool(trial["skillReadEvents"])
@@ -385,8 +473,13 @@ if __name__ == "__main__":
     p.add_argument("--run", action="store_true")
     p.add_argument("--codex", default="codex")
     p.add_argument("--limit", type=int)
+    p.add_argument(
+        "--max-trial-bytes",
+        type=int,
+        help="Stop between trials when total trial files reach this many bytes",
+    )
     a = p.parse_args()
     manifest = prepare(a.out, a.model, a.effort, a.timeout, a.repetitions)
     if a.run:
-        run(a.out.resolve(), manifest, a.codex, a.limit)
+        run(a.out.resolve(), manifest, a.codex, a.limit, a.max_trial_bytes)
     print(a.out.resolve() / "manifest.json")

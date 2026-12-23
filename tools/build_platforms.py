@@ -72,7 +72,7 @@ LITE_FAMILIES = {
 def seal_profile(target, platform, profile):
     catalog_path = target / "references/font-catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-    if profile == "compact":
+    if profile in ("compact", "core"):
         for family in catalog["fonts"]:
             if family["status"] != "bundled" or family["id"] in LITE_FAMILIES:
                 continue
@@ -110,8 +110,12 @@ def seal_profile(target, platform, profile):
         catalog["bundled_family_count"] = len(LITE_FAMILIES)
         catalog_path.write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8")
     bundled = [f for f in catalog["fonts"] if f["status"] == "bundled"]
-    templates = json.loads(
-        (target / "assets/templates/catalog.json").read_text(encoding="utf-8")
+    templates = (
+        {"templates": []}
+        if profile == "core"
+        else json.loads(
+            (target / "assets/templates/catalog.json").read_text(encoding="utf-8")
+        )
     )
     version = json.loads((ROOT / "package.json").read_text())["version"]
     record = {
@@ -119,14 +123,20 @@ def seal_profile(target, platform, profile):
         "version": version,
         "host": platform,
         "profile": profile,
-        "maxUnpackedBytes": 24_000_000 if profile == "compact" else 80_000_000,
+        "maxUnpackedBytes": (
+            24_000_000 if profile in ("compact", "core") else 80_000_000
+        ),
         "fontFamilies": [f["id"] for f in bundled],
         "fontSupportFiles": sum(
             len(f["files"]) + len(f["support_files"]) for f in bundled
         ),
         "templates": len(templates["templates"]),
         "notes": [
-            "Template-local font subsets remain with their templates; they are not general font-catalog installations.",
+            (
+                "Core excludes template examples. Use the standard Codex package for exports."
+                if profile == "core"
+                else "Template-local font subsets remain with their templates; they are not general font-catalog installations."
+            ),
             "Host upload and execution compatibility require a real host test; package validation is not host acceptance.",
         ],
     }
@@ -177,6 +187,8 @@ def assemble(platform, target, profile="compact", plugin=False):
         if family["status"] == "bundled" and family["license"] not in allowed:
             raise ValueError("Unreviewed bundled font license")
     for resource in SOURCE.rglob("*"):
+        if resource.name == ".dazzler-local":
+            raise ValueError("Private design memory cannot enter a release")
         if resource.name == "user-fonts.json":
             raise ValueError("Private project font manifests cannot enter a release")
         if resource.is_file() and resource.suffix.lower() in (
@@ -191,8 +203,13 @@ def assemble(platform, target, profile="compact", plugin=False):
 
     def omitted(directory, names):
         excluded = {n for n in names if n == "__pycache__" or n.endswith(".pyc")}
-        if profile == "compact" and Path(directory) == SOURCE / "assets/fonts":
+        if (
+            profile in ("compact", "core")
+            and Path(directory) == SOURCE / "assets/fonts"
+        ):
             excluded.update(n for n in names if n not in LITE_FAMILIES)
+        if profile == "core" and Path(directory) == SOURCE / "assets":
+            excluded.add("templates")
         return excluded
 
     target.mkdir(parents=True)
@@ -229,6 +246,17 @@ def assemble(platform, target, profile="compact", plugin=False):
                 ),
             )
             starter.write_text(text, encoding="utf-8", newline="\n")
+    if profile == "core":
+        if platform != "codex":
+            raise ValueError("Core is a Codex-only prototype")
+        guidance = (
+            "# Dazzler Core for Codex\n\n"
+            "Design from the brief as usual. Example files are optional and excluded here. "
+            "For template discovery and export use the matching standard dazzler-codex.zip. "
+            "Keep the integrity manifest intact. Never fetch or install assets automatically.\n"
+        )
+        (target / "references/templates.md").write_text(guidance, encoding="utf-8")
+        (target / "INSTALL.md").write_text(guidance, encoding="utf-8")
     seal_profile(target, platform, profile)
     return target
 
@@ -277,7 +305,7 @@ def archive(folder, output):
                 bundle.writestr(info, canonical_bytes(path), compresslevel=9)
 
 
-def build(destination):
+def build(destination, *, core=False):
     destination = Path(destination).resolve()
     if destination.exists():
         raise ValueError(
@@ -285,6 +313,11 @@ def build(destination):
         )
     destination.mkdir(parents=True)
     manifest = json.loads((ROOT / ".codex-plugin/plugin.json").read_text())
+    if core:
+        with tempfile.TemporaryDirectory(dir=destination, prefix="build-") as temp:
+            skill = assemble("codex", Path(temp) / "dazzler-frontend", profile="core")
+            archive(skill, destination / "dazzler-codex-core.zip")
+        return finalize(destination, manifest)
     for platform in PLATFORMS:
         with tempfile.TemporaryDirectory(dir=destination, prefix="build-") as temp:
             stage = Path(temp).resolve()
@@ -333,6 +366,10 @@ def build(destination):
         templates = stage / "dazzler-templates"
         shutil.copytree(SOURCE / "assets/templates", templates)
         archive(templates, destination / "dazzler-templates.zip")
+    return finalize(destination, manifest)
+
+
+def finalize(destination, manifest):
     (destination / "DAZZLER-PROMPT.md").write_bytes(
         canonical_bytes(ROOT / "platforms/portable/DAZZLER-PROMPT.md")
     )
@@ -377,6 +414,11 @@ def build(destination):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument(
+        "--core",
+        action="store_true",
+        help="Build only the optional Codex prototype without example files",
+    )
     args = parser.parse_args()
-    for path in build(args.out):
+    for path in build(args.out, core=args.core):
         print(path)

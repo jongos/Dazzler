@@ -5,9 +5,10 @@ import { mediumProfile } from "./medium.mjs";
 import { resolvePolicy } from "./design-policy.mjs";
 import { recommend } from "./layouts.mjs";
 import { resolveRefinement } from "./refinement.mjs";
+import { projectMemory } from "./design-memory.mjs";
 import { planWorkflow } from "./workflow.mjs";
 import { readJSON } from "./runtime.mjs";
-export function route(input = {}) {
+export function route(input = {}, memory) {
   const { kind = "interface", framework = "none", format = "html", interactive = false } = input;
   if (!["interface", "document", "slides", "chart", "illustration"].includes(kind))
     throw Error("Unsupported task kind");
@@ -35,23 +36,30 @@ export function route(input = {}) {
           ![
             "scope",
             "features",
+            "composition",
+            "creative",
             "density",
             "delivery",
             "direction",
             "record",
+            "changes",
             "editorial",
           ].includes(k),
       )
     )
       throw Error(
-        "Workflow accepts scope, features, delivery, direction, record, editorial and density; use route kind, framework and refinement",
+        "Workflow accepts scope, features, delivery, direction, record, changes, editorial, density, composition and creative; use route kind, framework and refinement",
       );
-    result.workflow = planWorkflow({
-      ...input.workflow,
-      kind,
-      framework,
-      intent: result.refinement?.requested.intent ?? "auto",
-    });
+    result.workflow = planWorkflow(
+      {
+        ...input.workflow,
+        kind,
+        framework,
+        intent: result.refinement?.requested.intent ?? "auto",
+      },
+      undefined,
+      memory,
+    );
   }
   const medium = mediumProfile(kind);
   if (
@@ -168,7 +176,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     {},
     async (v, args) => {
       if (!args[0]) throw Error("Missing task file");
-      console.log(JSON.stringify(route(await readJSON(args[0])), null, 2));
+      const input = await readJSON(args[0]);
+      console.log(
+        JSON.stringify(route(input, input?.workflow ? await projectMemory() : undefined), null, 2),
+      );
     },
     1,
   );

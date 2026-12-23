@@ -7,6 +7,7 @@ import { spawnSync } from "node:child_process";
 import { planWorkflow, assessEvidence } from "../skills/dazzler-frontend/scripts/workflow.mjs";
 import { resolveRefinement } from "../skills/dazzler-frontend/scripts/refinement.mjs";
 import { route } from "../skills/dazzler-frontend/scripts/route.mjs";
+import { launch } from "../skills/dazzler-frontend/scripts/studio-check.mjs";
 import { tokens } from "../skills/dazzler-frontend/scripts/studio.mjs";
 
 test("Workflow scope routes relevant checks without requiring unrelated runtimes", () => {
@@ -335,4 +336,96 @@ test("Reuse is scoped to confirmed records and never transfers review results", 
     ["palette"],
   );
   assert.throws(() => planWorkflow({ record: { ...record, changes: ["unknown"] } }));
+});
+
+test("One review plan drives every automatic entry across media and scope", () => {
+  for (const kind of ["interface", "document", "slides", "illustration", "chart"])
+    for (const scope of ["small", "substantial"])
+      for (const direction of ["existing", "new"])
+        for (const intent of ["auto", "audit"]) {
+          const workflow = { scope, direction };
+          const task = { kind, intent, ...workflow };
+          const p = planWorkflow(task);
+          const start = launch(task);
+          const routed = route({ kind, refinement: { intent }, workflow }).workflow;
+          const count = direction === "new" && scope === "substantial" && intent === "auto" ? 2 : 1;
+          assert.equal(start.review.previewFiles, count);
+          assert.equal(start.review.finalFiles, 1);
+          assert.equal(start.verification.includes("--original"), count === 2);
+          assert.deepEqual(start.review, p.execution.review);
+          assert.deepEqual(routed.execution.review, start.review);
+          assert.deepEqual(
+            start.review.checks,
+            p.checks.map((c) => c.id),
+          );
+          assert.equal(start.next, p.execution.next);
+          assert(!JSON.stringify(start).includes("internalPrompt"));
+          assert.deepEqual([...start.initial, ...start.onDemand].sort(), [...p.references].sort());
+          if (scope === "small") assert(!start.initial.includes("prompt.md"));
+        }
+});
+
+test("Quick start keeps specialized cases and honors a locked composition", () => {
+  const features = ["localization", "saveRecovery", "forms"];
+  const task = { scope: "small", features };
+  const start = launch(task);
+  assert.deepEqual(start.review.requiredCases.localization, ["direction", "expansion", "locale"]);
+  assert(start.review.requiredCases.saveRecovery.includes("uncertain-write"));
+  assert(start.review.checks.includes("forms"));
+  assert.deepEqual(route({ workflow: task }).workflow.execution.review, start.review);
+  const locked = {
+    direction: "new",
+    composition: { existingSystem: true, medium: "website", activity: "discover" },
+  };
+  assert.equal(route({ workflow: locked }).workflow.execution.review.previewFiles, 1);
+  assert.equal(launch(locked).review.distinction, "preserve");
+});
+
+test("Preservation evidence needs a baseline and never clears other checks", () => {
+  const review = {
+    verdict: "preserved",
+    change: "Correct heading",
+    unchanged: "Type and placement match the approved page",
+  };
+  const check = (task, designReview) =>
+    assessEvidence({
+      task,
+      target: "fixture",
+      revision: "r1",
+      observations: [
+        {
+          id: "distinction",
+          status: "pass",
+          evidence: ["diff"],
+          detail: "Heading correction",
+          designReview,
+        },
+      ],
+    });
+  const result = check({ scope: "small", direction: "existing" }, review);
+  assert.equal(result.status, "incomplete");
+  assert.throws(() => check({ scope: "small" }, { ...review, unchanged: "" }));
+  assert.throws(() => check({ direction: "new" }, review), /Preservation/);
+});
+
+test("Verifier requests two actual previews even before composition is supplied", () => {
+  const temp = mkdtempSync(path.join(os.tmpdir(), "dazzler-check-"));
+  try {
+    const input = path.join(temp, "input.json");
+    for (const [task, files, required] of [
+      [{ direction: "new" }, ["one.html"], /both HTML previews/],
+      [{ direction: "existing" }, ["a.html", "b.html"], /one HTML file/],
+    ]) {
+      writeFileSync(input, JSON.stringify({ task, files }));
+      const result = spawnSync(
+        process.execPath,
+        ["skills/dazzler-frontend/scripts/workflow.mjs", "verify", input],
+        { encoding: "utf8" },
+      );
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, required);
+    }
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
 });

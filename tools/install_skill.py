@@ -250,6 +250,11 @@ def operate(
         raise ValueError("Install requires --archive and --checksums")
     archive = safe_path(archive)
     allowed_names = {f"dazzler-{host}.zip"}
+    if host == "codex":
+        allowed_names.add("dazzler-codex-core.zip")
+    profiles = (
+        ("core",) if archive.name == "dazzler-codex-core.zip" else ("full", "compact")
+    )
     if host == "claude":
         allowed_names.add("dazzler-claude-compact.zip")
     if archive.name not in allowed_names or archive.stat().st_size > 80_000_000:
@@ -272,7 +277,7 @@ def operate(
             not isinstance(profile, dict)
             or profile.get("version") != version
             or profile.get("host") != host
-            or profile.get("profile") not in ("full", "compact")
+            or profile.get("profile") not in profiles
         ):
             raise ValueError(
                 "Requested version/host does not match the archive profile"

@@ -22,6 +22,8 @@ export const RULES = Object.freeze(
       ["DZ-017", "coordinatedViews", "Coordinated view behavior", "evidence"],
       ["DZ-018", "operationalState", "Operational context and recovery", "evidence"],
       ["DZ-019", "expertSettings", "Expert settings and override scope", "evidence"],
+      ["DZ-020", "localization", "Language and reading order", "evidence"],
+      ["DZ-021", "saveRecovery", "Draft and write recovery", "evidence"],
       ["DZ-101", "text-contrast", "WCAG 2.2 SC 1.4.3", "standard"],
       ["DZ-102", "non-text-contrast", "WCAG 2.2 SC 1.4.11", "standard"],
       ["DZ-103", "target-size", "WCAG 2.2 SC 2.5.8", "standard"],

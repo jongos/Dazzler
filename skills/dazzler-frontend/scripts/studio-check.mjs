@@ -3,20 +3,21 @@ import { readLimited } from "./runtime.mjs";
 import { communication } from "./clarity.mjs";
 import { hierarchy, continuity, repairKind } from "./continuity.mjs";
 import { proof, proofPair } from "./proof.mjs";
+import { projectMemory } from "./design-memory.mjs";
 import { planWorkflow } from "./workflow.mjs";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createOutput, readJSON } from "./runtime.mjs";
 import { pathToFileURL } from "node:url";
 
-export function launch(task) {
+export function launch(task, memory) {
   if (!task || typeof task !== "object" || Array.isArray(task))
     throw Error("Invalid workflow task");
   const { participation = "automatic", communication: preferences, ...rest } = task;
   if (!["automatic", "dashboard", "questionnaire"].includes(participation))
     throw Error("Invalid participation");
   const settings = communication(preferences);
-  const plan = planWorkflow(rest);
+  const plan = planWorkflow(rest, undefined, memory);
   if (participation !== "automatic")
     return {
       participation,
@@ -28,25 +29,12 @@ export function launch(task) {
     };
   return {
     ...(preferences !== undefined ? { communication: settings } : {}),
-    verification: plan.execution.verification,
-    copyReview: plan.execution.copyReview,
+    ...plan.execution,
     mode: plan.execution.level,
-    directions: plan.execution.directions,
-    experience: plan.execution.experience,
     decision: plan.creative?.status,
     preferred: plan.creative?.preferred,
     reason: plan.creative?.reason,
     refine: plan.creative?.refine,
-    next:
-      plan.creative?.status === "preferred"
-        ? "Refine the preferred opening, then recheck the final render."
-        : ["revise", "tie", "interpret"].includes(plan.creative?.status)
-          ? plan.creative.reason || "Resolve the direction before selection."
-          : plan.readOnly
-            ? "Record findings without edits."
-            : plan.execution.directions?.length
-              ? "Render both openings with identical facts. Reject the interchangeable or illegible option."
-              : "Build the scoped result and verify affected states.",
   };
 }
 // Keep a suspect render out of the delivery path even if its alternative passes.
@@ -336,7 +324,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const result = await fitHeading(args[1], args[2]);
     console.log(JSON.stringify(result));
     if (result.hold) process.exitCode = 1;
-  } else if (args[0] === "start") console.log(JSON.stringify(launch(await readJSON(args[1]))));
+  } else if (args[0] === "start")
+    console.log(JSON.stringify(launch(await readJSON(args[1]), await projectMemory())));
   else {
     const locked = args[0] === "--locked";
     if (locked) args.shift();

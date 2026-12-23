@@ -1,5 +1,35 @@
 # Developer change notes
 
+## 2026-12-23 — 0.33.0: Project design memory (unreleased)
+
+**Changed** Apply the existing continuity and exploration rules across local visits. Stronger task fit, brand requirements and explicit constraints retain priority.
+
+**Added** A project-scoped cache of recent structural fingerprints and separate source matches for verified approvals. Final assessments can update it automatically. Memory can be disabled for individual runs.
+
+**Why** Hosts previously had to resupply history. Treating every implementation as approved would preserve mistakes and discourage useful exploration.
+
+**Validation** See the [matched local comparison](maintenance/value-study/E13.md) for replay, isolation and packaging checks. Synthetic reviews exercise decisions, not visual preference.
+
+## 2026-12-23 — 0.32.9: Automatic execution (unreleased)
+
+**Changed** Share the plan across routing, Studio and verification. Load guidance by task. Compare scoped corrections against the approved baseline and keep the full review for new designs.
+
+**Added** Preview and evidence regression tests, a matched workflow probe, shared trace processing, repetition-aware progress and an optional storage budget. A separate Codex Core prototype omits examples. Standard packages keep them.
+
+**Why** Small edits lost specialist instructions. Some original designs received contradictory preview requirements. Trial preparation also retained a duplicate skill.
+
+**Validation** [Local comparison](maintenance/value-study/E12-1.md) found 27% fewer initial instruction bytes. All 24 token outputs and 40 check lists matched the earlier development build. The local suites passed 206 Node tests and 120 Python tests with one Windows symlink skip. No fresh generation or visual preference study ran.
+
+### 2026-12-22 — Localization and interrupted work
+
+**Changed** Route language and save risks to named checks within the existing review workflow. Consolidate planning in the active roadmap. Published downloads remain at 0.32.8.
+
+**Added** Mixed-script, translation, persistence and recovery guidance, evidence checks and browser tests for the existing local editor.
+
+**Why** A translated action can become unusable, and a failed or ambiguous save can cost someone work. Local storage success cannot establish remote persistence.
+
+**Validation** All 202 Node tests and 116 Python tests passed. Windows skipped one symlink test. Six Chrome scenarios checked keyboard saving, mixed-script input, translated label fit, storage denial, quota failure and retry at 320 and 1440 pixels. All ten ZIPs passed and the 554 gallery files were unchanged. Remote persistence, conflict handling and translation quality still need target-specific verification.
+
 ## 2026-12-22 — Publish the 0.32.8 installation links
 
 **Changed** Point the README, field guide, setup instructions and platform guides to the verified 0.32.8 downloads.

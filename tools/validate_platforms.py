@@ -17,7 +17,13 @@ def validate_task_capabilities(skill, scratch):
     task.write_text(
         json.dumps(
             {
-                "features": ["coordinatedViews", "operationalState", "expertSettings"],
+                "features": [
+                    "coordinatedViews",
+                    "operationalState",
+                    "expertSettings",
+                    "localization",
+                    "saveRecovery",
+                ],
                 "density": {
                     "regions": [
                         {"id": "queue", "activities": ["scan", "compare"]},
@@ -36,14 +42,24 @@ def validate_task_capabilities(skill, scratch):
         timeout=30,
     )
     plan = json.loads(result.stdout)
+    assert (skill / "references/design-memory.md").is_file()
+    assert not any(skill.rglob(".dazzler-local"))
     assert plan["density"]["selected"] == "mixed"
     assert [r["selected"] for r in plan["density"]["regions"]] == ["tighter", "roomier"]
-    for name in ("density", "coordinatedViews", "operationalState", "expertSettings"):
+    for name in (
+        "density",
+        "coordinatedViews",
+        "operationalState",
+        "expertSettings",
+        "localization",
+        "saveRecovery",
+    ):
         check = next(c for c in plan["checks"] if c["id"] == name)
         assert check["status"] == "not-run" and check["requiredCases"]
     for reference in (
         "coordinated-views.md",
         "operational-state.md",
+        "localized-recovery.md",
         "expert-settings.md",
     ):
         assert reference in plan["references"]
@@ -154,11 +170,12 @@ def validate(folder):
                 assert extension["name"] == "dazzler"
                 assert extension["version"] == profile["version"]
                 assert prefix == "dazzler/skills/dazzler-frontend/"
-            assert profile["profile"] == "compact"
+            core = archive.name == "dazzler-codex-core.zip"
+            assert profile["profile"] == ("core" if core else "compact")
             assert sum(i.file_size for i in z.infolist()) <= profile["maxUnpackedBytes"]
             assert archive.stat().st_size <= profile["maxUnpackedBytes"]
             assert "MAINTENANCE.md" not in text
-            if archive.name != "dazzler-codex.zip":
+            if archive.name != "dazzler-codex.zip" and not core:
                 assert "$dazzler-frontend" not in text
                 assert "references/platform-host.md" in text
                 assert prefix + "references/platform-host.md" in names
@@ -168,19 +185,27 @@ def validate(folder):
                 n.endswith("MAINTENANCE.md")
                 or (
                     archive.name != "dazzler-codex.zip"
+                    and not core
                     and n.endswith("agents/openai.yaml")
                 )
                 for n in names
             )
-            templates = json.loads(z.read(prefix + "assets/templates/catalog.json"))
-            assert len(templates["templates"]) == 30
-            for relative, digest in templates["files"].items():
-                assert (
-                    hashlib.sha256(
-                        z.read(prefix + "assets/templates/" + relative)
-                    ).hexdigest()
-                    == digest
+            if core:
+                assert profile["host"] == "codex" and profile["templates"] == 0
+                assert not any(
+                    n.startswith(prefix + "assets/templates/") for n in names
                 )
+            else:
+                assert profile["templates"] == 30
+                templates = json.loads(z.read(prefix + "assets/templates/catalog.json"))
+                assert len(templates["templates"]) == 30
+                for relative, digest in templates["files"].items():
+                    assert (
+                        hashlib.sha256(
+                            z.read(prefix + "assets/templates/" + relative)
+                        ).hexdigest()
+                        == digest
+                    )
             for required in (
                 "scripts/studio.mjs",
                 "scripts/project.py",
@@ -674,7 +699,7 @@ def validate(folder):
                         (Path(temp) / "eval/evaluation.json").read_text()
                     )["results"]
                 )
-                subprocess.run(
+                export = subprocess.run(
                     [
                         sys.executable,
                         "-X",
@@ -687,11 +712,19 @@ def validate(folder):
                     ],
                     capture_output=True,
                     text=True,
-                    check=True,
+                    check=False,
                 )
-                assert (
-                    Path(temp) / "template-export/ui/restaurant-cafe/index.html"
-                ).is_file()
+                if core:
+                    assert (
+                        export.returncode
+                        and "standard dazzler-codex.zip" in export.stderr
+                    )
+                    assert not (Path(temp) / "template-export").exists()
+                else:
+                    export.check_returncode()
+                    assert (
+                        Path(temp) / "template-export/ui/restaurant-cafe/index.html"
+                    ).is_file()
             print(
                 f"{archive.name}: structure, links, {checked} font/support hashes, 15 graphics, color/viz engines and extracted core/studio/chart/evaluation helpers passed"
             )

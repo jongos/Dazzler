@@ -2,7 +2,11 @@
 
 Make a short brief enough to produce distinctive, useful, editable work. Preserve brand, facts and task completion. Keep extra controls optional.
 
-## Current source · 0.32.8
+## Current source · 0.33.0 (unreleased)
+
+This is the active roadmap. Published downloads remain at 0.32.8. Earlier studies below are evidence for the next steps, including their limitations. Use the final work list for priorities.
+
+Local design memory now connects visits within a project. The existing language and interrupted-save checks still require separate evidence for local storage, remote acknowledgment and actual persistence.
 
 - **A — Efficient execution.** Route effort by task, load guidance selectively and reuse approved decisions where inputs match. Measure real elapsed time and token use separately from reference bytes. Implicit triggering still needs host evidence.
 - **B — Creative direction.** Compare different structures, detect repeated layouts, weigh task-specific priorities, direct assets and refine using reported preview evidence. The planner cannot establish visual preference.
@@ -127,9 +131,27 @@ Explore distinct ways to accomplish the same task before styling substantial new
 
 Documents compare reading paths, presentations compare argument and pacing, charts compare how readers inspect the same values, and illustrations compare how viewers trace relationships. Preserve source qualifications, required order and delivery constraints across formats. Other artifacts use the same task-first process. Evidence coverage in the planner does not replace checking the finished file.
 
-## Later
+## E.12.1 · Simplify execution
 
-- **E.13 — Design memory.** Separate approved continuity from bounded, project-local exploration history. Keep prompts and deliberations private.
+A single [execution plan](../skills/dazzler-frontend/references/execution-levels.md) now gives automatic starts their required checks, preview count, reading order and next step. Small corrections can show what stayed intact. New work still compares distinct approaches. The [local comparison](value-study/E12-1.md) records the tradeoffs, including the optional Core package experiment.
+
+## E.13 · Design memory
+
+The [local workflow](../skills/dazzler-frontend/references/design-memory.md) checks approved continuity independently of recent structures. Reopen affected decisions when context changes. Use history only where the brief leaves room for exploration. Keep prompts and reviews out of memory. [Matched verification](value-study/E13.md) covers the five media, repeat handling and isolation.
+
+## Active work
+
+Keep E.14–F in order. The four open workstreams below also cover verification and distribution outside the development phases.
+
+| Workstream | Remaining decision |
+| --- | --- |
+| Host verification (#9, including #45) | Measure implicit selection and authenticated Claude upload separately. A local package check proves neither. |
+| Change resilience (#64) | At E.14 compare the same task under changed content and failure conditions. Carry observed usability findings into E.15. |
+| Comparative evidence (#46) | At E.16 compare ordinary invocations and capture real generation. Use reviewed findings for F. |
+| Distribution (#61, including #62 and #63) | Verify existing listings before considering outreach. Wait for representative, approved examples. |
+
+### Development sequence
+
 - **E.14 — Structural verification.** Compare neutralized renders, check function preservation and detect convergence after repairs.
 - **E.15 — Independent quality evaluation.** Evaluate task success and usability separately from originality. Keep companion skills optional.
 - **E.16 — Comparative validation.** Compare ordinary invocations on fresh matched briefs against native and earlier Dazzler versions. Measure variation, preference, task outcomes and cost separately.
@@ -137,4 +159,4 @@ Documents compare reading paths, presentations compare argument and pacing, char
 
 ## Evidence
 
-[Initial study](value-study/PHASE1-RESULTS.md) · [Follow-up protocol](value-study/PHASE2.md) · [Design change plan](DESIGN-CHANGE-PLAN.md)
+[Initial study](value-study/PHASE1-RESULTS.md) · [Follow-up protocol](value-study/PHASE2.md) · [Historical design change plan](DESIGN-CHANGE-PLAN.md)

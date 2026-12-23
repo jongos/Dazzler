@@ -6,6 +6,8 @@ Use [execution levels](execution-levels.md) to route by scope and reuse approved
 
 Inspect the relevant project, supplied references, actual content, brand assets, token files and existing design record. Preserve the designated source of truth. Decide whether this is a small fix, a new component, a substantial design or a review. Do only what the requested scope warrants. A small spacing fix does not trigger font and palette generation; a screenshot-only review does not authorize file edits.
 
+When the language changes, text mixes writing directions, or work can be saved or resumed, select the matching [localization and recovery checks](localized-recovery.md) before implementation. Keep checks scoped to the affected content and actual persistence contract.
+
 Infer artifact type, audience, primary task, visual character and density from context. When preferences are unspecified, choose a distinctive, committed direction yourself. Do not ask the user to name adjectives or pick a design system. Use truthful supplied copy; clearly distinguish illustrative content if the brief calls for a mockup. Ask only if an indispensable task input cannot be inferred, not because multiple good aesthetic choices exist.
 
 For new palettes, use the existing [color workflow](color-workflow.md) to explore continuous relationships. The 88 reference palettes are examples, not the default candidate space. The agent authors intent ranges and selects against actual content.

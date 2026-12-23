@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import time
 
+from compare_value import summarize
+
 
 def snapshot(root):
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
@@ -13,27 +15,20 @@ def snapshot(root):
     for trial in manifest["trials"]:
         folder = root / trial["folder"]
         log = folder / "events.jsonl"
-        events = []
-        if log.exists():
-            for line in log.read_text(
-                encoding="utf-8-sig", errors="replace"
-            ).splitlines():
-                try:
-                    events.append(json.loads(line))
-                except ValueError:
-                    pass  # The live writer may not have finished its last line.
-        ended = any(e.get("type") in ["turn.completed", "turn.failed"] for e in events)
         status = trial["status"]
         terminal = status not in ["not-run", "running"]
-        if not terminal and events:
+        summary = trial if terminal and "events" in trial else {}
+        if not summary and log.exists():
+            with log.open(encoding="utf-8-sig", errors="replace") as lines:
+                summary = summarize(lines)
+        if not terminal and summary.get("events"):
+            ended = summary["turnCompleted"] or summary["turnFailed"]
             status = "finalizing" if ended else "running"
         present = [
             name
             for name in trial.get("requiredOutputs", ["index.html"])
             if (folder / name).is_file() and (folder / name).stat().st_size
         ]
-        last = events[-1] if events else {}
-        item = last.get("item", {})
         # A heartbeat is the observer's liveness, not proof the child is making progress.
         trials.append(
             {
@@ -41,9 +36,11 @@ def snapshot(root):
                 "arm": trial["arm"],
                 "status": status,
                 "outputsPresent": present,
-                "events": len(events),
-                "lastEvent": last.get("type"),
-                "lastItem": item.get("type"),
+                "events": summary.get("events", 0),
+                "lastEvent": summary.get("lastEvent"),
+                "lastItem": summary.get("lastItem"),
+                "repetition": trial.get("repetition", 1),
+                "evidenceBytes": trial.get("evidenceBytes"),
                 "lastActivityAt": (
                     datetime.fromtimestamp(
                         log.stat().st_mtime, timezone.utc
@@ -57,18 +54,26 @@ def snapshot(root):
         )
     pairs = {}
     for trial in trials:
-        pairs.setdefault(trial["id"], []).append(trial)
+        pairs.setdefault((trial["id"], trial["repetition"]), []).append(trial)
+    ready = [
+        pair
+        for pair in pairs.values()
+        if not manifest.get("invalidated")
+        and len(pair) == 2
+        and {t["arm"] for t in pair} == {"baseline", "dazzler"}
+        and all(t["status"] == "completed" and t["eligibleForReview"] for t in pair)
+    ]
     return {
         "observedAt": datetime.now(timezone.utc).isoformat(),
         "completedTrials": sum(t["status"] == "completed" for t in trials),
-        "readyPairs": sum(
-            len(pair) == 2 and all(t["eligibleForReview"] for t in pair)
-            for pair in pairs.values()
-        ),
+        "stoppedReason": manifest.get("stoppedReason"),
+        "invalidated": manifest.get("invalidated"),
+        "trialBytes": manifest.get("trialBytes"),
+        "maxTrialBytes": manifest.get("maxTrialBytes"),
+        "readyPairs": len(ready),
         "agentReviewedPairs": sum(
-            len(pair) == 2
-            and all(t["reviewStatus"] == "informed-agent-reviewed" for t in pair)
-            for pair in pairs.values()
+            all(t["reviewStatus"] == "informed-agent-reviewed" for t in pair)
+            for pair in ready
         ),
         "totalTrials": len(trials),
         "trials": trials,
@@ -108,15 +113,21 @@ def main():
                     print(
                         trial["id"],
                         trial["arm"],
+                        trial["repetition"],
                         trial["status"],
                         trial["outputsPresent"],
                         trial["lastItem"],
                         flush=True,
                     )
             previous = state
-        if not args.watch or all(
-            t["status"] not in ["not-run", "running", "finalizing"]
-            for t in result["trials"]
+        if (
+            not args.watch
+            or result["stoppedReason"]
+            or result["invalidated"]
+            or all(
+                t["status"] not in ["not-run", "running", "finalizing"]
+                for t in result["trials"]
+            )
         ):
             break
         time.sleep(15)

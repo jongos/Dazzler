@@ -1,6 +1,6 @@
 # Dazzler Design Change Plan
 
-Status: Prompt-led document and gallery policies implemented locally; native surface/font fixes verified. Full gallery regeneration remains a release prerequisite.
+Historical record, October 2026. Follow the [active roadmap](ROADMAP.md) and [current release process](MAINTENANCE.md) for sequencing and gallery preservation. Earlier instructions below describe their original milestone.
 Created: October 6, 2026.
 Revision: 9 — continuous mathematical palette exploration within the existing color framework.
 
