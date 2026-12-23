@@ -2,6 +2,16 @@
 
 ## 2026-12-23 — 0.33.0: Project design memory (unreleased)
 
+### Checkpoint verification
+
+**Changed** Use the native canonical temporary path for Windows memory tests and a fully intercepted offline origin for the editor fixture.
+
+**Added** Verify bundled font loading and saved storage both before and after reload. Seed the prior draft once.
+
+**Why** Short temporary names and file URL storage partitions vary between runners. Keep the project path guards and the original editor unchanged.
+
+**Validation** Run the design memory suite and all six available, denied and quota recovery cases. Check both Windows runners and Linux Chromium in CI.
+
 **Changed** Apply the existing continuity and exploration rules across local visits. Stronger task fit, brand requirements and explicit constraints retain priority.
 
 **Added** A project-scoped cache of recent structural fingerprints and separate source matches for verified approvals. Final assessments can update it automatically. Memory can be disabled for individual runs.

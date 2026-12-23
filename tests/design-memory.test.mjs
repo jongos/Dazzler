@@ -22,7 +22,8 @@ import { fileURLToPath } from "node:url";
 import { planWorkflow, assessProject } from "../skills/dazzler-frontend/scripts/workflow.mjs";
 import { projectMemory } from "../skills/dazzler-frontend/scripts/design-memory.mjs";
 const root = (t) => {
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), "dazzler-test-")));
+  // Match fs.promises.realpath when Windows supplies an 8.3 temp path.
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "dazzler-test-")));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 };
