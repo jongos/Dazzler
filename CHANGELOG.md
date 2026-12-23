@@ -10,6 +10,16 @@
 
 **Validation** See [E.14 verification](maintenance/value-study/E14.md) for matched fixtures, recovery checks and limits.
 
+### E.14 feedback navigation
+
+**Changed** Await navigation to the exact finding selected by keyboard in the browser review test.
+
+**Added** Verify a target exists after navigation and allow the same check with installed Chrome.
+
+**Why** An immediate URL assertion raced the browser's fragment update on Linux.
+
+**Validation** Run the offline review fixture at desktop and mobile sizes and verify keyboard activation without changing report behavior.
+
 ### E.14 browser verification
 
 **Changed** Run the structural fixtures on the Windows Node 22 runner using installed Chrome.

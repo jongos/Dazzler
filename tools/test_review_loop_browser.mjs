@@ -53,7 +53,10 @@ assert.equal(
   JSON.parse(await readFile(path.join(root, "blocked/review-run.json"), "utf8")).status,
   "blocked",
 );
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({
+  headless: true,
+  ...(process.env.DAZZLER_BROWSER === "chrome" ? { channel: "chrome", chromiumSandbox: true } : {}),
+});
 try {
   const page = await browser.newPage({ viewport: { width: 1100, height: 850 } });
   const errors = [];
@@ -61,7 +64,13 @@ try {
   await page.goto(pathToFileURL(path.join(root, "before/report.html")).href);
   assert((await page.locator("svg a").count()) > 0);
   await page.locator("svg a").first().focus();
-  await page.keyboard.press("Enter");
+  const anchor = await page.locator("svg a").first().getAttribute("href");
+  assert.match(anchor, /^#finding-/);
+  await Promise.all([
+    page.waitForURL((url) => url.hash === anchor, { timeout: 5000 }),
+    page.keyboard.press("Enter"),
+  ]);
+  assert.equal(await page.locator(":target").count(), 1);
   assert.match(page.url(), /#finding-/);
   assert.equal(errors.length, 0);
   await page.screenshot({ path: path.join(root, "feedback-desktop.png"), fullPage: false });
