@@ -10,6 +10,16 @@
 
 **Validation** See [E.14 verification](maintenance/value-study/E14.md) for matched fixtures, recovery checks and limits.
 
+### E.14 browser verification
+
+**Changed** Run the structural fixtures on the Windows Node 22 runner using installed Chrome.
+
+**Added** A dedicated step for the paired checks and report mutations. Linux still runs the existing browser suite.
+
+**Why** The hosted Linux runner denied the Chromium sandbox at launch. Preserve sandboxing and keep the same assertions.
+
+**Validation** The two structural commands passed locally with sandboxed Chrome. Check the full Windows and Linux matrix on push.
+
 ## 2026-12-23 — 0.33.0: Project design memory (unreleased)
 
 ### Checkpoint verification

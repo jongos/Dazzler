@@ -26,6 +26,14 @@ jobs:
       - run: npm run format:check
       - run: python -m black --check tools tests skills/dazzler-frontend/scripts
       - run: npm test
+      - name: Verify structural review in sandboxed Chrome
+        if: matrix.os == 'windows-latest' && matrix.node == 22
+        env:
+          DAZZLER_BROWSER: chrome
+        run: |
+          node --test tests/structural.test.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tools/test_structural_browser.mjs structural-evidence
       - run: python -m unittest discover -s tests -v
       - run: python skills/dazzler-frontend/scripts/health.py
       - run: python tools/validate_fonts.py
@@ -82,10 +90,6 @@ jobs:
       - run: node tools/test_review_loop_browser.mjs dist/browser/review-loop
       - run: node tools/test_task_capabilities_browser.cjs dist/browser/task-capabilities
       - run: node tools/test_localized_recovery.cjs
-      - run: node --test tests/structural.test.mjs
-        env:
-          DAZZLER_STRUCTURE_TEST: "1"
-      - run: node tools/test_structural_browser.mjs dist/browser/structural
       - run: node tools/test_fieldguide.cjs dist/browser/fieldguide
       - run: node tools/test_template_gallery.cjs
       - run: python tools/recipe_smoke.py dist/browser/recipes
