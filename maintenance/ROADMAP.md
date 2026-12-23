@@ -2,11 +2,11 @@
 
 Make a short brief enough to produce distinctive, useful, editable work. Preserve brand, facts and task completion. Keep extra controls optional.
 
-## Current source · 0.33.0 (unreleased)
+## Current source · 0.33.1 (unreleased)
 
 This is the active roadmap. Published downloads remain at 0.32.8. Earlier studies below are evidence for the next steps, including their limitations. Use the final work list for priorities.
 
-Local design memory now connects visits within a project. The existing language and interrupted-save checks still require separate evidence for local storage, remote acknowledgment and actual persistence.
+Structural review now checks which facts, actions and relationships survive changes. Local design memory connects visits within a project. The existing language and interrupted-save checks still require separate evidence for local storage, remote acknowledgment and actual persistence.
 
 - **A — Efficient execution.** Route effort by task, load guidance selectively and reuse approved decisions where inputs match. Measure real elapsed time and token use separately from reference bytes. Implicit triggering still needs host evidence.
 - **B — Creative direction.** Compare different structures, detect repeated layouts, weigh task-specific priorities, direct assets and refine using reported preview evidence. The planner cannot establish visual preference.
@@ -139,20 +139,23 @@ A single [execution plan](../skills/dazzler-frontend/references/execution-levels
 
 The [local workflow](../skills/dazzler-frontend/references/design-memory.md) checks approved continuity independently of recent structures. Reopen affected decisions when context changes. Use history only where the brief leaves room for exploration. Keep prompts and reviews out of memory. [Matched verification](value-study/E13.md) covers the five media, repeat handling and isolation.
 
+## E.14 · Structural verification
+
+[Structural review](../skills/dazzler-frontend/references/structural-review.md) checks the same task after visual styling is neutralized and after changes to content or layout. Compare the selected revision to both openings. [Local experiments](value-study/E14.md) separate detected losses from behavior tested in a controlled fixture.
+
 ## Active work
 
-Keep E.14–F in order. The four open workstreams below also cover verification and distribution outside the development phases.
+Keep E.15–F in order. The four open workstreams below also cover verification and distribution outside the development phases.
 
 | Workstream | Remaining decision |
 | --- | --- |
 | Host verification (#9, including #45) | Measure implicit selection and authenticated Claude upload separately. A local package check proves neither. |
-| Change resilience (#64) | At E.14 compare the same task under changed content and failure conditions. Carry observed usability findings into E.15. |
+| Change resilience (#64) | Carry observed changes in hierarchy and recovery from E.14 into independent task evaluation in E.15. |
 | Comparative evidence (#46) | At E.16 compare ordinary invocations and capture real generation. Use reviewed findings for F. |
 | Distribution (#61, including #62 and #63) | Verify existing listings before considering outreach. Wait for representative, approved examples. |
 
 ### Development sequence
 
-- **E.14 — Structural verification.** Compare neutralized renders, check function preservation and detect convergence after repairs.
 - **E.15 — Independent quality evaluation.** Evaluate task success and usability separately from originality. Keep companion skills optional.
 - **E.16 — Comparative validation.** Compare ordinary invocations on fresh matched briefs against native and earlier Dazzler versions. Measure variation, preference, task outcomes and cost separately.
 - **F — Refresh public examples.** After evidence review, regenerate the gallery and thumbnails with explicit approval, update demonstrations, verify installations and prepare a release.

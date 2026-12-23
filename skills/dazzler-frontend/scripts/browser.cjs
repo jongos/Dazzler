@@ -425,7 +425,12 @@ async function audit(command, input, out, config = {}) {
   )
     throw Error("Primary-task review needs the saved revision");
   const { chromium } = runtime(),
-    browser = await chromium.launch({ headless: true });
+    browser = await chromium.launch({
+      headless: true,
+      ...(process.env.DAZZLER_BROWSER === "chrome"
+        ? { channel: "chrome", chromiumSandbox: true }
+        : {}),
+    });
   const engine = await import(pathToFileURL(path.join(__dirname, "vendor/color-engine.mjs")).href);
   try {
     const page = await browser.newPage({ serviceWorkers: "block", acceptDownloads: false });
@@ -505,9 +510,34 @@ async function audit(command, input, out, config = {}) {
         await page.screenshot({ path: path.join(out, report.screenshot), fullPage: true });
         const capture = await fs.readFile(path.join(out, report.screenshot));
         report.captureSize = { width: capture.readUInt32BE(16), height: capture.readUInt32BE(20) };
+        if (scenario === "baseline" && config.structuralReview) {
+          const { inspectStructure } = await import("./structural.mjs");
+          report.structure = await inspectStructure(page);
+        }
         if (scenario === "baseline") report.focus = await focusProbe(page);
         reports.push(report);
       }
+    if (config.structuralReview) {
+      const { losses } = await import("./structural.mjs");
+      for (const r of reports.filter((r) => r.structure)) {
+        const s = r.structure;
+        s.responsive = [
+          ...new Set(
+            reports.flatMap((peer) =>
+              peer === r || !peer.structure ? [] : losses(peer.structure, s),
+            ),
+          ),
+        ];
+        s.notes = [...s.failures.map((x) => "Check reflow: " + x), ...s.responsive];
+        const prior = config.priorLayouts?.find((x) => x?.width === r.viewport.width);
+        if (prior) {
+          for (const key of ["actions", "facts"])
+            if (prior[key] > s[key]) s.notes.push("Fewer " + key + " after revision");
+          if (JSON.stringify(prior.shape) !== JSON.stringify(s.shape))
+            s.notes.push("Review changed reading order or grouping");
+        } else if (config.priorLayouts) s.notes.push("Missing baseline width");
+      }
+    }
     const result = {
       schemaVersion: 2,
       trust,

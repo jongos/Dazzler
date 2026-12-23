@@ -43,7 +43,7 @@ const checks = {
   distinction:
     "For new substantial designs compare two focused rendered structures using the same content and constraints, then record the selected composition and visible reasons. Review defining move, supporting decisions and restraint. Preserve approved compositions and small-edit scope; generic or incoherent output needs revision.",
   content:
-    "Reconcile every required task, fact, control, link and deliverable with its implementation location and completion condition; appearance is not coverage",
+    "Reconcile tasks, facts, controls and links with the final artifact. Record the applicable structural-review.md cases against this revision.",
   render:
     "Review the saved revision in representative rendered views, inspect affected neighbors, repair findings and capture fresh recheck evidence; see rendered-review.md",
   headings: "Audit final semantic headings and preserve explicit casing exceptions",
@@ -300,6 +300,13 @@ export function planWorkflow(task = {}, privateInput, memory) {
     ["compact", "layout", "adapt", "audit"].includes(intent)
   )
     ids.add("density");
+  if (
+    scope === "substantial" &&
+    kind === "interface" &&
+    features.includes("operationalState") &&
+    !features.includes("saveRecovery")
+  )
+    features.push("saveRecovery");
   if (Array.isArray(changes) && changes.includes("language") && !features.includes("localization"))
     features.push("localization");
   for (const feature of features) {
@@ -436,6 +443,23 @@ export function planWorkflow(task = {}, privateInput, memory) {
       : undefined;
   // Scope and task determine the obligation, even before candidate descriptions exist.
   const pair = execution.explore && (task.direction === "new" || !!creative?.candidates.length);
+  if (scope === "substantial") {
+    references.add("structural-review.md");
+    execution.structuralReview = {
+      reference: "structural-review.md",
+      baseline: pair ? "selected opening and alternative" : "current work",
+      checks: [
+        "neutral reading order and groups",
+        "actions and fixed facts",
+        "narrow and wide",
+        "change scenarios",
+        "post-repair continuity",
+      ],
+      next: refinement.readOnly
+        ? "Report observed failures without edits."
+        : "Repair only the affected decision. Repeat the failing case, normal task and alternate comparison where applicable. Hold unresolved losses.",
+    };
+  }
   const preserve = scope === "small" || continuing;
   execution.review = {
     previewFiles: pair ? 2 : 1,
@@ -446,11 +470,20 @@ export function planWorkflow(task = {}, privateInput, memory) {
       [...ids].filter((id) => CASE_REQUIREMENTS[id]).map((id) => [id, [...CASE_REQUIREMENTS[id]]]),
     ),
   };
+  if (scope === "substantial")
+    execution.review.requiredCases.content = [
+      "task-parity",
+      "fixed-facts",
+      "changed-content",
+      "final-continuity",
+      "neutral-reading",
+      "responsive-reading",
+    ];
   if (scope === "substantial" && kind === "interface") {
     execution.copyReview =
       "Compare what users read before acting. Remove only authorized repetition. Preserve consequences and recovery. Check the revised view and task.";
     execution.verification = pair
-      ? "Check the standalone HTML pair with studio-check.mjs --original A.html B.html --save views. Use --locked first when constrained. Inspect any treatmentTrial at both widths. Resolve findings before preference. Run studio-check.mjs final.html --save final-views after edits. For other targets compare host renders."
+      ? "Check the standalone HTML pair with studio-check.mjs --original A.html B.html --save views. Use --locked first when constrained. Inspect any treatmentTrial at both widths. Resolve findings before preference. Run studio-check.mjs --finish selected.html other.html final.html --save final-views after edits. For other targets compare host renders."
       : "Check the current render with studio-check.mjs for standalone HTML or the host renderer. Report missing checks.";
   }
   if (creative?.candidates.length) {
@@ -481,7 +514,7 @@ export function planWorkflow(task = {}, privateInput, memory) {
           : "Build the scoped result and verify affected states.";
   if (pair && kind !== "interface")
     execution.verification +=
-      " Compare two openings in the target medium. For trusted standalone HTML use studio-check.mjs --original with both previews and check the final file separately.";
+      " Compare two openings in the target medium. For trusted standalone HTML use studio-check.mjs --original with both previews then --finish selected.html other.html final.html --save fresh-folder.";
   if (!execution.verification)
     execution.verification =
       "Check the affected content, layout, neighbors and behavior on the current revision.";
@@ -593,9 +626,10 @@ function assess(input, plan) {
     }
     if (observation.id === "render" && observation.status === "pass" && !observation.renderReview)
       throw Error("A render pass requires a revision-bound render review");
+    const required = plan.execution.review.requiredCases[observation.id];
     if (observation.cases !== undefined) {
       if (
-        (observation.id !== "edgeCases" && !CASE_REQUIREMENTS[observation.id]) ||
+        (observation.id !== "edgeCases" && !required) ||
         !Array.isArray(observation.cases) ||
         !observation.cases.length ||
         observation.cases.length > 32
@@ -618,14 +652,19 @@ function assess(input, plan) {
         observation.cases.some((c) => ["fail", "not-run"].includes(c.status)))
     )
       throw Error("An edge-case pass requires tested cases and no failed or unrun cases");
-    if (observation.status === "pass" && CASE_REQUIREMENTS[observation.id]) {
+    if (observation.status === "pass" && required) {
       const cases = observation.cases ?? [];
       if (
-        !cases.some(
-          (c) => c.status === "pass" && CASE_REQUIREMENTS[observation.id].includes(c.name),
-        ) ||
+        !cases.some((c) => c.status === "pass" && required.includes(c.name)) ||
         cases.some((c) => ["fail", "not-run"].includes(c.status)) ||
-        CASE_REQUIREMENTS[observation.id].some((name) => !cases.some((c) => c.name === name))
+        required.some((name) => !cases.some((c) => c.name === name)) ||
+        (observation.id === "content" &&
+          cases.some(
+            (c) =>
+              required.includes(c.name) &&
+              c.status === "excluded" &&
+              c.name !== "responsive-reading",
+          ))
       )
         throw Error(
           "A capability pass requires its named cases, tested coverage and no failed or unrun cases",

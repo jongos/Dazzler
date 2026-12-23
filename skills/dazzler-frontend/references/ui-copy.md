@@ -21,7 +21,7 @@ Read adjacent headings, instructions, cards and labels together. Identify paraph
 
 ## Local verification
 
-If the final file exists and paired evidence is missing or stale, run `node scripts/studio-check.mjs --finish A.html B.html final.html --save new-folder` from the skill with absolute paths for trusted standalone HTML. Prefix --finish with --locked when constrained. Insert a print count or --slides followed by the count before --save if needed. Both real previews and the final render are checked. Compare the final hash with the delivered revision. Never invent an alternative after the fact or count absent evidence as a pass. Inspect flagged changes yourself. No user approval is required for routine design review.
+After paired work put the selected opening first and run `node scripts/studio-check.mjs --finish selected.html other.html final.html --save new-folder` from the skill with absolute paths for trusted standalone HTML. Prefix --finish with --locked when constrained. Insert a print count or --slides followed by the count before --save if needed. Both real previews and the final render are checked. Compare the final hash with the delivered revision. Never invent an alternative after the fact or count absent evidence as a pass. Inspect flagged changes yourself. No user approval is required for routine design review.
 
 ## Rendered range
 

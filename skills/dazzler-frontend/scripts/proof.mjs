@@ -1,3 +1,4 @@
+import { inspectStructure, neutral, losses } from "./structural.mjs";
 import { compareStyle, usedFonts } from "./range.mjs";
 import { inspectCopy } from "./clarity.mjs";
 import { mirror } from "./continuity.mjs";
@@ -38,7 +39,16 @@ async function openBrowser() {
     ...(process.env.DAZZLER_BROWSER === "chrome" ? { channel: "chrome" } : {}),
   });
 }
-export async function proof(file, expected, prior, capture, slides = false, shared, fit = false) {
+export async function proof(
+  file,
+  expected,
+  prior,
+  capture,
+  slides = false,
+  shared,
+  fit = false,
+  wire = false,
+) {
   if (expected !== undefined && (!Number.isInteger(expected) || expected < 1 || expected > 200))
     throw Error("Expected 1-200 pages");
   const source = await readLimited(file);
@@ -277,6 +287,11 @@ export async function proof(file, expected, prior, capture, slides = false, shar
               timeout: 12000,
             }),
           );
+        v.structure = await inspectStructure(
+          p,
+          wire && capture && ((png) => capture(width + "-mono", png)),
+        );
+        v.blocked = blocked;
         if (slides && expected) {
           v.slides = await slideLines(
             p,
@@ -290,6 +305,8 @@ export async function proof(file, expected, prior, capture, slides = false, shar
       }),
     );
     if (fit) return { views, errors };
+    for (const v of views)
+      v.structure.responsive = losses(views.find((x) => x !== v)?.structure, v.structure);
     return {
       sha256: createHash("sha256").update(source).digest("hex"),
       views,
@@ -300,6 +317,8 @@ export async function proof(file, expected, prior, capture, slides = false, shar
         errors.length ||
         views.some(
           (v) =>
+            v.structure.failures.length ||
+            v.structure.responsive.length ||
             v.slides?.smallText.length ||
             v.slides?.overlaps.length ||
             v.paint.issues.length ||
@@ -311,6 +330,7 @@ export async function proof(file, expected, prior, capture, slides = false, shar
           ? "investigate"
           : views.some(
                 (v) =>
+                  v.structure.limited ||
                   v.slides?.limited ||
                   v.paint.limited ||
                   v.truncated ||
@@ -370,12 +390,24 @@ export function compareLayouts(a, b) {
   return count / Math.max(x.length, y.length) >= 0.8 ? "similar" : "different";
 }
 export function screenPair(a, b) {
-  const layouts = a.views.map((v, i) => ({
-    width: v.width,
-    similarity: mirror(v, b.views[i]) ? "similar" : compareLayouts(v, b.views[i]),
-    mirrored: mirror(v, b.views[i]),
-    style: compareStyle(v.signature, b.views[i].signature),
-  }));
+  const layouts = [...new Set([...a.views, ...b.views].map((v) => v.width))].map((width) => {
+    const v = a.views.find((x) => x.width === width),
+      w = b.views.find((x) => x.width === width);
+    if (!v || !w) return { width, similarity: "insufficient", neutral: "insufficient" };
+    const same = mirror(v, w);
+    const differences = [
+      ...new Set([...losses(v.structure, w.structure), ...losses(w.structure, v.structure)]),
+    ];
+    return {
+      width,
+      similarity: same ? "similar" : compareLayouts(v, w),
+      mirrored: same,
+      style: compareStyle(v.signature, w.signature),
+      ...(v.structure || w.structure
+        ? { neutral: neutral(v.structure, w.structure), differences }
+        : {}),
+    };
+  });
   const status =
     a.sha256 === b.sha256
       ? "duplicate"
@@ -383,14 +415,19 @@ export function screenPair(a, b) {
         ? "repair"
         : [a, b].some((r) => r.status !== "visual-review-required")
           ? "incomplete"
-          : layouts.some((l) => l.similarity === "similar")
-            ? "reconsider"
-            : layouts.some((l) => l.similarity === "insufficient")
-              ? "incomplete"
-              : "compare";
+          : layouts.some((l) => l.differences?.length)
+            ? "repair"
+            : layouts.some((l) => l.similarity === "similar" || l.neutral === "similar")
+              ? "reconsider"
+              : !layouts.length ||
+                  layouts.some(
+                    (l) => l.similarity === "insufficient" || l.neutral === "insufficient",
+                  )
+                ? "incomplete"
+                : "compare";
   return { status, layouts, verified: false };
 }
-export async function proofPair(left, right, expected, capture, slides = false) {
+export async function proofPair(left, right, expected, capture, slides = false, wire = false) {
   const browser = await openBrowser();
   try {
     const [a, b] = await Promise.all(
@@ -402,6 +439,8 @@ export async function proofPair(left, right, expected, capture, slides = false) 
           capture && ((w, png) => capture(i ? "B" : "A", w, png)),
           slides,
           browser,
+          false,
+          wire,
         ),
       ),
     );

@@ -1,3 +1,4 @@
+import { losses, againstPeer, neutral, shiftedActions } from "./structural.mjs";
 // Use rendered relationships only. Never send a private brief to the browser.
 export function hierarchy(view) {
   const items = view.layout.landmarks.filter(({ box: [, , w, h] }) => w * h >= 100);
@@ -48,7 +49,7 @@ export function mirror(a, b) {
     x.sequence.slice().sort().join() === y.sequence.slice().sort().join()
   );
 }
-export function continuity(before, after) {
+export function continuity(before, after, peer) {
   const findings = [];
   for (const v of before.views) {
     const other = after.views.find((w) => w.width === v.width);
@@ -56,6 +57,15 @@ export function continuity(before, after) {
       findings.push("missing width");
       continue;
     }
+    if (shiftedActions(v.structure, other.structure))
+      findings.push(v.width + " review changed action order");
+    for (const reason of losses(v.structure, other.structure))
+      findings.push(v.width + " " + reason);
+    if (
+      neutral(v.structure, other.structure) === "different" &&
+      v.structure?.shape?.length === other.structure?.shape?.length
+    )
+      findings.push(v.width + " review changed reading order or groups");
     const a = hierarchy(v),
       b = hierarchy(other);
     if (a.focus === "visible" && b.focus !== "visible")
@@ -63,7 +73,7 @@ export function continuity(before, after) {
     if (a.relation !== b.relation || a.sequence.join() !== b.sequence.join())
       findings.push(v.width + " review changed hierarchy");
   }
-  return findings;
+  return [...findings, ...againstPeer(before, after, peer)];
 }
 export function repairKind(r, slides) {
   if (r.errors || r.views.some((v) => v.blocked)) return null;
@@ -84,5 +94,13 @@ export function repairKind(r, slides) {
     )
   )
     return "heading";
+  if (
+    !slides &&
+    !r.expected &&
+    r.views.some((v) =>
+      v.structure?.failures.some((x) => ["translation", "long-heading"].includes(x)),
+    )
+  )
+    return "wrap";
   return null;
 }

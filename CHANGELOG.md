@@ -1,5 +1,15 @@
 # Developer change notes
 
+## 2026-12-23 — 0.33.1: Structural verification (unreleased)
+
+**Changed** Substantial work checks the same task, facts, changed content and final hierarchy across media. For standalone HTML put the selected opening first in --finish. Locked and audit workflows retain their edit boundaries.
+
+**Added** Local monochrome diagrams, comparisons by width, action and fact checks, temporary content changes, bounded repair trials and a repeatable report and recovery experiment.
+
+**Why** Two previews can differ in styling while sharing the same structure. A clean final render can hide a lost action or a return to the alternate layout.
+
+**Validation** See [E.14 verification](maintenance/value-study/E14.md) for matched fixtures, recovery checks and limits.
+
 ## 2026-12-23 — 0.33.0: Project design memory (unreleased)
 
 ### Checkpoint verification

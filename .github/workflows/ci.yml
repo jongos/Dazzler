@@ -82,6 +82,10 @@ jobs:
       - run: node tools/test_review_loop_browser.mjs dist/browser/review-loop
       - run: node tools/test_task_capabilities_browser.cjs dist/browser/task-capabilities
       - run: node tools/test_localized_recovery.cjs
+      - run: node --test tests/structural.test.mjs
+        env:
+          DAZZLER_STRUCTURE_TEST: "1"
+      - run: node tools/test_structural_browser.mjs dist/browser/structural
       - run: node tools/test_fieldguide.cjs dist/browser/fieldguide
       - run: node tools/test_template_gallery.cjs
       - run: python tools/recipe_smoke.py dist/browser/recipes

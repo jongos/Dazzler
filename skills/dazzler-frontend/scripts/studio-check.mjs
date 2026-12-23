@@ -1,15 +1,17 @@
+import { structuralCandidate } from "./structural.mjs";
 import { createHash } from "node:crypto";
-import { readLimited } from "./runtime.mjs";
 import { communication } from "./clarity.mjs";
 import { hierarchy, continuity, repairKind } from "./continuity.mjs";
-import { proof, proofPair } from "./proof.mjs";
+import { proof, proofPair, screenPair } from "./proof.mjs";
 import { projectMemory } from "./design-memory.mjs";
 import { planWorkflow } from "./workflow.mjs";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { createOutput, readJSON } from "./runtime.mjs";
+import { createOutput, readJSON, readLimited } from "./runtime.mjs";
 import { pathToFileURL } from "node:url";
 
+// Pair identity comparisons stay in process, outside the JSON receipt.
+const evidence = new WeakMap();
 export function launch(task, memory) {
   if (!task || typeof task !== "object" || Array.isArray(task))
     throw Error("Invalid workflow task");
@@ -45,6 +47,8 @@ export function disposition(r) {
   for (const v of r.views) {
     const add = (reason) => repairs.push(v.width + " " + reason);
     if (v.overflow) add("overflow");
+    for (const test of v.structure?.failures ?? []) add("reflow " + test);
+    for (const reason of v.structure?.responsive ?? []) add(reason);
     if (v.failures) add("inspect clipping/errors");
     for (const x of v.slides?.overlaps ?? []) add("slide " + x.slide + " text collision");
     for (const x of v.slides?.smallText ?? [])
@@ -68,6 +72,7 @@ export async function check(
   slides = false,
   original = false,
   repair = original,
+  wire = false,
 ) {
   if (repair && !destination && !original)
     throw Error("Automatic repair requires --save new-folder");
@@ -87,8 +92,17 @@ export async function check(
       captures.push(file);
     });
   const result = paired
-    ? await proofPair(...files, pages, save, slides)
-    : await proof(files[0], pages, undefined, save && ((w, png) => save("A", w, png)), slides);
+    ? await proofPair(...files, pages, save, slides, wire)
+    : await proof(
+        files[0],
+        pages,
+        undefined,
+        save && ((w, png) => save("A", w, png)),
+        slides,
+        undefined,
+        false,
+        wire,
+      );
   const previews = result.previews ?? [result];
   const changed = await staleFiles(
     files,
@@ -126,7 +140,7 @@ export async function check(
         const revised = await proof(path, undefined, undefined, (w, png) =>
           save(label + "-type", w, png),
         );
-        const changes = continuity(r, revised);
+        const changes = continuity(r, revised, previews[1 - i]);
         const applied = appliedTrial(trial, r, revised);
         const status =
           !applied || revised.status !== "visual-review-required" || changes.length
@@ -151,18 +165,27 @@ export async function check(
       break;
     }
   }
-  if (repair && folder) {
+  if (repair && folder && !changed) {
     for (const [i, r] of previews.entries()) {
-      const kind = repairKind(r, slides);
+      const group =
+        i === 1 &&
+        original &&
+        !pages &&
+        result.status === "reconsider" &&
+        result.layouts.some((l) => l.neutral === "similar") &&
+        r.views.every((v) => v.structure.groupTrial && !v.structure.limited);
+      const kind = repairKind(r, slides) ?? (group ? "group" : null);
       if (!kind) continue;
       const label = i ? "B" : "A";
       const path = join(folder, label + "-candidate.html");
       try {
         const { fitHeading, reflowSlides } = await import("./fit-heading.mjs");
         const attempt =
-          kind === "slides"
-            ? await reflowSlides(files[i], path, pages, r)
-            : await fitHeading(files[i], path);
+          kind === "wrap" || kind === "group"
+            ? await structuralCandidate(files[i], path, r.sha256, kind, r.views)
+            : kind === "slides"
+              ? await reflowSlides(files[i], path, pages, r)
+              : await fitHeading(files[i], path);
         const revised = await proof(
           path,
           pages,
@@ -170,8 +193,10 @@ export async function check(
           (w, png) => save(label + "-candidate", w, png),
           slides,
         );
-        const changes = continuity(r, revised);
+        const changes = continuity(r, revised, previews[1 - i]);
+        const recheck = paired ? screenPair(previews[1 - i], revised) : undefined;
         candidates.push({
+          recheck,
           label,
           path,
           kind,
@@ -181,7 +206,9 @@ export async function check(
           hash: revised.sha256,
           repairs: disposition(revised).repairs,
           status:
-            attempt.hold || revised.status !== "visual-review-required"
+            attempt.hold ||
+            (kind === "group" && recheck.status !== "compare") ||
+            revised.status !== "visual-review-required"
               ? "blocked"
               : changes.length
                 ? "review-changes"
@@ -200,7 +227,7 @@ export async function check(
         previews.map((r) => r.sha256),
       )));
   hold ||= stale;
-  return {
+  const report = {
     hold,
     treatmentTrial,
     captures,
@@ -208,6 +235,9 @@ export async function check(
     candidates,
     status: stale ? "stale" : result.status,
     layouts: result.layouts,
+    mobileCollapse:
+      result.layouts?.some((l) => l.width === 390 && l.neutral === "similar") &&
+      result.layouts.some((l) => l.width === 1440 && l.neutral === "different"),
     outputs: (result.previews ?? [result]).map((r) => ({
       ...disposition(r),
       hash: r.sha256,
@@ -216,6 +246,7 @@ export async function check(
       views: r.views.map((v) => ({
         width: v.width,
         hierarchy: hierarchy(v),
+        structure: v.structure,
         copy: v.copy,
         fonts: v.signature.fonts,
         ...(v.layout.firstMainControl?.[0] >= v.height
@@ -273,6 +304,8 @@ export async function check(
           ? "Do not sign off. Fix confirmed defects and rerun the selected file. Explain false alarms with render evidence. Report unresolved holds as draft."
           : "Inspect screenshots and test the journey. Confirm the visual idea belongs to this brief.",
   };
+  evidence.set(report, previews);
+  return report;
 }
 export async function staleFiles(files, hashes) {
   if (files.length !== hashes.length) return true;
@@ -291,16 +324,28 @@ export async function finish(files, pages, destination, slides = false, locked =
   if (files.length !== 3 || !destination || files.some((f) => !/[.]html?$/i.test(f)))
     throw Error("Provide two trusted previews, a final HTML file and --save new-folder");
   const dir = await createOutput(destination);
-  const pair = await check(files.slice(0, 2), pages, join(dir, "pair"), slides, true, !locked);
-  const final = await check([files[2]], pages, join(dir, "final"), slides, false, !locked);
+  const pair = await check(
+    files.slice(0, 2),
+    pages,
+    join(dir, "pair"),
+    slides,
+    true,
+    !locked,
+    true,
+  );
+  const final = await check([files[2]], pages, join(dir, "final"), slides, false, !locked, true);
   const stale = await staleFiles(
     files,
     [...pair.outputs, ...final.outputs].map((r) => r.hash),
   );
-  const hold = stale || pair.hold || final.hold;
+  const [selected, alternate] = evidence.get(pair);
+  const [rendered] = evidence.get(final);
+  const changes = continuity(selected, rendered, alternate);
+  const hold = stale || pair.hold || final.hold || changes.length > 0;
   const record = {
     hold,
     stale,
+    changes,
     comparison: pair.status,
     final: final.status,
     hash: final.outputs[0].hash,

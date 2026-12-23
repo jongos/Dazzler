@@ -24,7 +24,7 @@ Use [local design memory](references/design-memory.md) automatically in the auth
 
 For translations, mixed scripts, drafts or sync, infer [language and recovery checks](references/localized-recovery.md).
 
-Use the [workflow plan](references/execution-levels.md) for scope, reading and checks. For substantial new trusted standalone HTML, compare two actual openings before selecting and recheck the final file separately. Follow [preview instructions](references/prompt.md). Unresolved holds mean draft. Use host renders when needed. Load [workflow](references/automatic-workflow.md) and [direction](references/art-direction.md) as needed.
+Use the [workflow plan](references/execution-levels.md) for scope, reading and checks. For substantial work run [structural review](references/structural-review.md). For new standalone HTML [compare both openings and verify the final](references/prompt.md). Unresolved holds mean draft. Use host renders when needed. Load [workflow](references/automatic-workflow.md) and [direction](references/art-direction.md) as needed.
 
 ## Typography, color and editorial craft
 

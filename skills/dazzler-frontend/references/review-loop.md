@@ -31,6 +31,8 @@ The runner writes only a new review directory: the plan, captures, measured repo
 
 The overlay is a captured view, not an editor. It shows at most 100 numbered outlines per view, with all findings listed. DOM indexes and boxes are capture-local; animation or asynchronous content can change between measurement and screenshot. Verify moving content with the host browser. Unsupported measurements, bounded sampling and untested behavior remain visible gaps. Review final source and fresh captures after any repair.
 
+For substantial work use [structural review](structural-review.md) on real task states as well as the static captures. Compare the revision with the approved baseline and any alternative. Retest the failing state and normal path after each repair.
+
 ## Notes and Credits
 
 Workflow inspiration: [Impeccable](https://impeccable.style/) by Paul Bakaus, particularly continuous feedback and in-context review. Dazzler's implementation is original; no Impeccable code, dependencies or style prohibitions are imported.

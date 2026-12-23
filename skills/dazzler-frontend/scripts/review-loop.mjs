@@ -11,9 +11,12 @@ const { audit } = createRequire(import.meta.url)("./browser.cjs");
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 export function summarize(plan, result, revision, sourceStable) {
-  const count = result.reports.reduce((n, r) => n + r.findings.length + r.designReview.length, 0);
+  const count = result.reports.reduce(
+    (n, r) => n + r.findings.length + r.designReview.length + (r.structure?.notes?.length ?? 0),
+    0,
+  );
   const gaps = result.reports.some(
-    (r) => r.truncated || r.notRun?.length || r.compositionLimitReached,
+    (r) => r.structure?.limited || r.truncated || r.notRun?.length || r.compositionLimitReached,
   );
   return {
     schemaVersion: 1,
@@ -109,6 +112,13 @@ export async function runReview(input, destination) {
       height: input.height,
       primaryTargets: input.primaryTargets,
       revision: input.revision,
+      structuralReview:
+        !!plan.execution.structuralReview &&
+        (!/^[a-z][a-z0-9+.-]*:/i.test(input.target) ||
+          /^(file:|[a-z]:[\\/]|https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$))/i.test(
+            input.target,
+          )),
+      priorLayouts: Array.isArray(previous?.layouts) ? previous.layouts : undefined,
     });
     const after = await snapshot();
     const summary = summarize(
@@ -122,6 +132,16 @@ export async function runReview(input, destination) {
       target: input.target,
       revision: input.revision,
       sources: before,
+      layouts: result.reports
+        .filter((r) => r.structure)
+        .map(({ structure: s, viewport }) => ({
+          width: viewport.width,
+          shape: s.shape,
+          actions: s.actions,
+          facts: s.facts,
+          notes: s.notes,
+          limited: s.limited,
+        })),
       summary,
       previous: previous
         ? {

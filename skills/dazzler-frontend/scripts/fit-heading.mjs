@@ -88,7 +88,7 @@ export async function fitHeading(file, destination) {
     ? "font-size:clamp(32px," + ratio.toFixed(3) + "vw," + cap + "px)!important;"
     : "";
   const css =
-    "h1{" +
+    "h1{overflow-wrap:anywhere!important;" +
     spacing +
     size +
     (hits.some((v) => v.measurement.short) ? "line-height:1!important;" : "") +

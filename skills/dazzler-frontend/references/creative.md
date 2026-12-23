@@ -54,7 +54,7 @@ For a trusted 2–12 slide HTML deck with a single Next button and direct sectio
 
 ## Preview and final checks
 
-For trusted local HTML use `node scripts/studio-check.mjs --original A.html B.html --save fresh-folder` for a pair. After edits recheck the final file separately. Use `--finish A.html B.html final.html --save fresh-folder` to recover missing or stale evidence. The workflow verifier diagnoses issues without saving repairs.
+For trusted local HTML use `node scripts/studio-check.mjs --original A.html B.html --save fresh-folder` for a pair. After edits run `--finish selected.html other.html final.html --save fresh-folder` with the selected opening first. Inspect the [structural review](structural-review.md). The workflow verifier diagnoses issues without saving repairs.
 
 For a trusted local deck with one Next button use `--slides COUNT` instead of a bare page count. Inspect the reported text collisions and both views. Check transitions, slides beyond the first 12 and other controls manually. Keep `--save fresh-folder` last. Store the private PNGs in an unused folder outside the skill. A hold exits with code 1. Even clean measurements require visual review. Never execute imported references.
 
