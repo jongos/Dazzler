@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import io
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -206,24 +207,11 @@ def prepare(
     (out / "skill-inventory.json").write_text(
         json.dumps(skill_hashes, indent=2) + "\n", encoding="utf-8"
     )
-    disabled = []
-    for base in [Path.home() / ".codex/skills", Path.home() / ".agents/skills"]:
-        if base.exists():
-            disabled.extend(
-                str(p.parent.resolve()).replace("\\", "/")
-                for p in base.rglob("SKILL.md")
-            )
     options = [
         "-c",
         "project_doc_max_bytes=0",
         "-c",
         "skills.max_context_tokens=1",
-        "-c",
-        "skills.config=["
-        + ",".join(
-            "{path=" + json.dumps(p) + ",enabled=false}" for p in sorted(set(disabled))
-        )
-        + "]",
         "-c",
         'approval_policy="never"',
         "-c",
@@ -254,12 +242,12 @@ def prepare(
                     "Do not copy an existing example or template. Write a concise REVIEW.md with actual checks and limitations; no invented evidence.\n\n"
                 )
                 shared += (
-                    f"Both arms may read fonts and notices from {shared_fonts.as_posix()}; do not modify this shared directory. Copy only selected fonts into your output.\n"
+                    "Both arms may read fonts and notices from ../shared-fonts; do not modify this shared directory. Copy only selected fonts into your output.\n"
                     if all_fonts
                     else "Font files and notices are in fonts/.\n"
                 )
                 instruction = (
-                    f"Use Dazzler by reading {snapshot.as_posix()}/SKILL.md and relevant resources. That skill directory is an additional permitted read outside this trial, alongside the shared fonts and local runtimes. Do not modify it.\n"
+                    "Use Dazzler by reading ../skill/dazzler-frontend/SKILL.md and relevant resources. That skill directory is an additional permitted read outside this trial, alongside the shared fonts and local runtimes. Do not modify it.\n"
                     if arm == "dazzler"
                     else "Use your ordinary design ability without loading any design skill or external design guidance.\n"
                 )
@@ -318,6 +306,29 @@ def write_manifest(out, manifest):
     temporary.replace(out / "manifest.json")
 
 
+def local_skill_config():
+    """Suppress skills on the execution host without baking its paths into a plan."""
+    home = Path.home()
+    configured = os.environ.get("CODEX_HOME")
+    codex = Path(configured).expanduser() if configured else home / ".codex"
+    if not codex.is_absolute():
+        raise ValueError("CODEX_HOME must be absolute for isolated trials")
+    disabled = {
+        entry.parent.resolve().as_posix()
+        for base in (home / ".agents" / "skills", codex / "skills")
+        if base.is_dir()
+        for entry in base.rglob("SKILL.md")
+        if entry.is_file()
+    }
+    return (
+        "skills.config=["
+        + ",".join(
+            "{path=" + json.dumps(path) + ",enabled=false}" for path in sorted(disabled)
+        )
+        + "]"
+    )
+
+
 def run(out, manifest, codex, limit=None, max_trial_bytes=None):
     if manifest.get("generationGate", "").startswith("blocked"):
         raise ValueError(
@@ -340,6 +351,7 @@ def run(out, manifest, codex, limit=None, max_trial_bytes=None):
     manifest["hostVersion"] = subprocess.run(
         [executable, "--version"], capture_output=True, text=True, timeout=30
     ).stdout.strip()
+    local_config = local_skill_config()
     for trial in manifest["trials"][:limit]:
         if trial["status"] != "not-run":
             continue
@@ -352,6 +364,9 @@ def run(out, manifest, codex, limit=None, max_trial_bytes=None):
             raise ValueError("Trial prompt changed after preparation")
         automatic_review = manifest.get("hostApprovalMode") == "automatic-review"
         options = list(manifest["options"])
+        # Older plans may already carry exclusions. Preserve those explicitly.
+        if not any(value.startswith("skills.config=") for value in options):
+            options.extend(["-c", local_config])
         if automatic_review:
             index = options.index('approval_policy="never"')
             if options[index - 1] != "-c":

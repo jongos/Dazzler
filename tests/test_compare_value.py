@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import unittest
 import tempfile
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location(
@@ -13,6 +14,51 @@ spec.loader.exec_module(study)
 
 
 class ComparisonEvidenceTests(unittest.TestCase):
+    def test_trial_paths_follow_the_execution_host(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve() / "Second user"
+            custom = home / "Profile with spaces"
+            for root in [home / ".agents", home / ".codex", custom]:
+                folder = root / "skills" / root.name
+                folder.mkdir(parents=True)
+                (folder / "SKILL.md").write_text("sample", encoding="utf8")
+            with patch.object(Path, "home", return_value=home), patch.dict(
+                study.os.environ, {"CODEX_HOME": str(custom)}
+            ):
+                config = study.local_skill_config()
+                self.assertIn(custom.as_posix(), config)
+                self.assertIn(".agents/skills", config)
+                self.assertNotIn(".codex/skills", config)
+                study.os.environ.pop("CODEX_HOME")
+                self.assertIn(".codex/skills", study.local_skill_config())
+                study.os.environ["CODEX_HOME"] = "relative"
+                with self.assertRaises(ValueError):
+                    study.local_skill_config()
+
+    def test_prepared_study_moves_with_its_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            source = root / "sample"
+            (source / "assets/fonts").mkdir(parents=True)
+            (source / "SKILL.md").write_text("sample", encoding="utf8")
+            out = root / "original"
+            plan = study.prepare(
+                out, "model", "low", 60, 1, skill_source=source, all_fonts=True
+            )
+            self.assertFalse(
+                any(x.startswith("skills.config=") for x in plan["options"])
+            )
+            moved = out.rename(root / "new location")
+            for trial in plan["trials"]:
+                folder = moved / trial["folder"]
+                prompt = (folder / "prompt.txt").read_text(encoding="utf8")
+                self.assertNotIn(root.as_posix(), prompt)
+                self.assertIn("../shared-fonts", prompt)
+                if trial["arm"] == "dazzler":
+                    path = "../skill/dazzler-frontend/SKILL.md"
+                    self.assertIn(path, prompt)
+                    self.assertTrue((folder / path).is_file())
+
     def test_phase1_has_two_native_cases_per_format(self):
         data = json.loads(
             (ROOT / "maintenance/value-study/phase1-briefs.json").read_text()

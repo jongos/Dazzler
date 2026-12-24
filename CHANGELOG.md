@@ -1,5 +1,15 @@
 # Developer change notes
 
+## 2026-12-24 — Portable comparison preparation (maintenance only)
+
+**Changed** New comparison prompts locate the snapshot and fonts relative to each trial. Host skill exclusions are discovered at execution using the current home and any configured Codex home. Previously prepared plans keep their explicit exclusions.
+
+**Added** Tests for a relocated study and isolated user profiles with spaces.
+
+**Why** Trial preparation and execution may happen under different profiles. A local activation review now identifies its scope.
+
+**Validation** Offline comparison tests, release validation and preserved gallery checks. No signed-in trials or gallery changes.
+
 ## 2026-12-23 — 0.33.1: Structural verification (unreleased)
 
 **Changed** Substantial work checks the same task, facts, changed content and final hierarchy across media. For standalone HTML put the selected opening first in --finish. Locked and audit workflows retain their edit boundaries.
